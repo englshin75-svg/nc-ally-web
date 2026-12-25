@@ -1402,13 +1402,16 @@ if (typeof module !== 'undefined' && module.exports) module.exports = NCP;
      Feature-detected: outside Pi Browser nothing runs and the NC analyzer
      works exactly the same.                                                */
   const PI_AUTH_LOGIN_URL = 'https://backend.appstudio-u7cm9zhmha0ruwv8.piappengine.com/pi/auth/v1/login';
-  const PI_AUTH_TIMEOUT_MS = 12000;   // auth call timeout — keeps the header button usable outside Pi Browser
+  // Real Pi Browser / Pi Desktop users need time to read the permission sheet and tap 허용 (Allow).
+  // 3 minutes: never abort while the user is still deciding on Pi.authenticate.
+  const PI_AUTH_TIMEOUT_MS = 180000;
 
   let sessionToken = null;   // memory ONLY — never persisted (no localStorage / sessionStorage / cookie)
   let piUser = null;         // { uid, username } — from the App Studio login response ONLY
   let piInitPromise = null;
   let piReady = false;
   let piBusy = false;
+  let lastPiError = '';      // last sign-in failure reason (shown in toast, exposed on NCAllyPi.lastError)
 
   function onIncompletePaymentFound(payment) {
     // Payments are optional in this analyzer; do not block sign-in.
@@ -1465,22 +1468,24 @@ if (typeof module !== 'undefined' && module.exports) module.exports = NCP;
     if (piBusy) return null;
     if (piUser) return piUser;
     piBusy = true;
+    lastPiError = '';
     updatePiPill();
     try {
       const ok = await piInit();
-      if (!ok) return null;
+      if (!ok) { lastPiError = 'Pi SDK not available'; return null; }
       const piAuth = await withTimeout(
         window.Pi.authenticate(['username'], onIncompletePaymentFound),
         PI_AUTH_TIMEOUT_MS
       );
       const accessToken = piAuth && piAuth.accessToken;  // ONLY accessToken is taken from Pi.authenticate
-      if (!accessToken) return null;
+      if (!accessToken) { lastPiError = 'No accessToken from Pi.authenticate'; return null; }
       const data = await exchangeAccessToken(accessToken);
       sessionToken = data.sessionToken;                  // memory only
       const u = data.user || {};
       piUser = { uid: u.uid, username: u.username };    // identity from App Studio ONLY
       return piUser;
     } catch (e) {
+      lastPiError = (e && e.message) ? e.message : String(e);
       return null;
     } finally {
       piBusy = false;
@@ -1494,6 +1499,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = NCP;
     get busy() { return piBusy; },
     get sessionToken() { return sessionToken; },
     get user() { return piUser; },
+    get lastError() { return lastPiError; },
     init: piInit,
     signIn: piSignIn,
     authenticate: piSignIn,
@@ -1533,6 +1539,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = NCP;
     if (pi.busy) return;
     const u = await pi.signIn();
     if (u) toast(tx('piSignInDone', { name: '@' + (u.username || '') }));
+    else if (pi.lastError) toast(tx('piSignInFail') + ' (' + pi.lastError + ')');
     else toast(tx('piSignInFail'));
   });
 
