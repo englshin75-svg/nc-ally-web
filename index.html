@@ -4,6 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0a1120">
+<meta http-equiv="Content-Security-Policy" content="connect-src 'self' https://socialchain.app https://backend.appstudio-u7cm9zhmha0ruwv8.piappengine.com; script-src 'self' 'unsafe-inline' https://sdk.minepi.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:;">
+<script src="https://sdk.minepi.com/pi-sdk.js"></script>
 <meta name="description" content="NC Ally Web (Pi App Studio Edition) — MCT 공구 최소 기장 · TOOL LIST · 1px 공구경로 미리보기. 완전 클라이언트사이드, 파일은 외부로 전송되지 않습니다.">
 <title>NC Ally Web — Pi App Studio Edition</title>
 <style>
@@ -44,9 +46,11 @@ button{color:inherit;}
 .lang-switch button{border:0;background:transparent;color:var(--muted);font-size:12.5px;font-weight:700;padding:5px 11px;border-radius:8px;cursor:pointer;line-height:1.2;}
 .lang-switch button.on{background:var(--teal);color:#fff;}
 .pill{font-size:11px;font-weight:700;padding:4px 9px;border-radius:999px;border:1px solid var(--line);color:var(--muted);background:#0b162a;white-space:nowrap;flex:0 0 auto;}
-.pill.pi{color:#86efac;border-color:rgba(52,211,153,.35);background:rgba(52,211,153,.08);}
+.pill.pi,.pill.on{color:#86efac;border-color:rgba(52,211,153,.4);background:rgba(52,211,153,.1);}
+button.pill{cursor:pointer;transition:border-color .15s,background .15s,color .15s;}
+button.pill:hover{border-color:rgba(52,211,153,.5);color:#a7f3d0;}
 @media (max-width:760px){
-  .brand-sub{display:none;} .pill{display:none;}
+  .brand-sub{display:none;} .pill{padding:3px 8px;font-size:10.5px;max-width:130px;overflow:hidden;text-overflow:ellipsis;}
   .brand-line h1{font-size:16px;} .edition{font-size:9.5px;padding:1px 6px;}
   .topbar{padding:8px 12px;gap:9px;} .logo{width:34px;height:34px;font-size:13px;}
   .lang-switch button{padding:5px 9px;font-size:12px;}
@@ -245,7 +249,7 @@ footer .foot-pi{font-family:var(--mono);font-size:10px;}
     <button type="button" id="langKo" class="on" data-lang="ko">한국어</button>
     <button type="button" id="langEn" data-lang="en">EN</button>
   </div>
-  <span class="pill" id="piPill">Browser</span>
+  <button type="button" class="pill" id="piPill" title="Pi Sign In">Pi 로그인</button>
 </header>
 
 <main class="wrap">
@@ -1232,6 +1236,9 @@ if (typeof module !== 'undefined' && module.exports) module.exports = NCP;
     ko: {
       subtitle: 'MCT 공구 최소 기장 · TOOL LIST · 1px 공구경로 미리보기',
       piReady: 'Pi SDK 연결됨', piBrowser: '일반 브라우저 모드',
+      piSignIn: 'Pi 로그인', piSigningIn: 'Pi 로그인 중…', piSignInTitle: 'Pi Browser에서 Pi 계정으로 로그인',
+      piSignedIn: 'Pi 로그인됨', piSignInDone: '{name} 님으로 Pi 로그인되었습니다',
+      piSignInFail: 'Pi 로그인을 할 수 없습니다 — Pi Browser에서 열어 주세요', piAlreadySignedIn: '이미 Pi 로그인되어 있습니다',
       dropTitle: 'NC 파일을 여기로 끌어다 놓거나',
       dropSub: '.nc · .tap · .cnc · .txt · .gcode · .min — UTF-8 / EUC-KR(CP949) 자동 인식 · 여러 파일 동시에',
       btnPick: 'NC 파일 선택', btnSample: '샘플 파일 불러오기', btnClear: '전체 비우기',
@@ -1267,6 +1274,9 @@ if (typeof module !== 'undefined' && module.exports) module.exports = NCP;
     en: {
       subtitle: 'MCT tool min length · TOOL LIST · 1px toolpath preview',
       piReady: 'Pi SDK ready', piBrowser: 'Browser mode',
+      piSignIn: 'Pi Sign In', piSigningIn: 'Pi signing in…', piSignInTitle: 'Sign in with your Pi account in Pi Browser',
+      piSignedIn: 'Pi signed in', piSignInDone: 'Signed in as {name}',
+      piSignInFail: 'Pi sign-in unavailable — open this app in Pi Browser', piAlreadySignedIn: 'Already signed in to Pi',
       dropTitle: 'Drag & drop NC files here or',
       dropSub: '.nc · .tap · .cnc · .txt · .gcode · .min — UTF-8 / EUC-KR(CP949) auto-detect · multiple files',
       btnPick: 'Choose NC Files', btnSample: 'Load Sample', btnClear: 'Clear All',
@@ -1384,25 +1394,109 @@ if (typeof module !== 'undefined' && module.exports) module.exports = NCP;
     state.toastTimer = setTimeout(() => { if (toastEl) toastEl.style.opacity = '0'; }, 2600);
   }
 
-  /* ── Pi SDK hook (feature-detected — never blocks or errors in ordinary browsers) ── */
+  /* ── Pi Network sign-in (Pi App Studio, static frontend) ─────────────────
+     1) await Pi.init({ version: "2.0" })
+     2) Pi.authenticate(["username"], onIncompletePaymentFound) → use ONLY accessToken
+     3) POST accessToken to App Studio /pi/auth/v1/login → sessionToken (memory only)
+        + user identity (uid / username) from the App Studio response ONLY.
+     Feature-detected: outside Pi Browser nothing runs and the NC analyzer
+     works exactly the same.                                                */
+  const PI_AUTH_LOGIN_URL = 'https://backend.appstudio-u7cm9zhmha0ruwv8.piappengine.com/pi/auth/v1/login';
+  const PI_AUTH_TIMEOUT_MS = 30000;
+
+  let sessionToken = null;   // memory ONLY — never persisted (no localStorage / sessionStorage / cookie)
+  let piUser = null;         // { uid, username } — from the App Studio login response ONLY
+  let piInitPromise = null;
+  let piReady = false;
+  let piBusy = false;
+
+  function onIncompletePaymentFound(payment) {
+    // Payments are optional in this analyzer; do not block sign-in.
+    return null;
+  }
+
+  function withTimeout(promise, ms) {
+    return new Promise(function (resolve, reject) {
+      const timer = setTimeout(function () { reject(new Error('Pi timeout')); }, ms);
+      Promise.resolve(promise).then(
+        function (v) { clearTimeout(timer); resolve(v); },
+        function (e) { clearTimeout(timer); reject(e); }
+      );
+    });
+  }
+
+  async function exchangeAccessToken(accessToken) {
+    const res = await fetch(PI_AUTH_LOGIN_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ accessToken: accessToken })
+    });
+    if (!res.ok) throw new Error('App Studio login HTTP ' + res.status);
+    const data = await res.json();
+    if (!data || !data.sessionToken) throw new Error('App Studio login: no sessionToken');
+    return data;
+  }
+
+  function piInit() {
+    if (piInitPromise) return piInitPromise;
+    const p = (async function () {
+      try {
+        if (typeof window.Pi === 'undefined' || !window.Pi || typeof window.Pi.init !== 'function') {
+          return false;
+        }
+        // Await init fully before authenticate is ever called.
+        await window.Pi.init({ version: '2.0' });
+        piReady = true;
+        window.NCAllyPi.detected = true;
+        return true;
+      } catch (e) {
+        piReady = false;
+        window.NCAllyPi.detected = false;
+        return false;
+      } finally {
+        updatePiPill();
+      }
+    })();
+    piInitPromise = p.then(function (ok) { if (!ok) piInitPromise = null; return ok; });
+    return piInitPromise;
+  }
+
+  async function piSignIn() {
+    if (piBusy) return null;
+    if (piUser) return piUser;
+    piBusy = true;
+    updatePiPill();
+    try {
+      const ok = await piInit();
+      if (!ok) return null;
+      const piAuth = await withTimeout(
+        window.Pi.authenticate(['username'], onIncompletePaymentFound),
+        PI_AUTH_TIMEOUT_MS
+      );
+      const accessToken = piAuth && piAuth.accessToken;  // ONLY accessToken is taken from Pi.authenticate
+      if (!accessToken) return null;
+      const data = await exchangeAccessToken(accessToken);
+      sessionToken = data.sessionToken;                  // memory only
+      const u = data.user || {};
+      piUser = { uid: u.uid, username: u.username };    // identity from App Studio ONLY
+      return piUser;
+    } catch (e) {
+      return null;
+    } finally {
+      piBusy = false;
+      updatePiPill();
+    }
+  }
+
   window.NCAllyPi = {
     detected: false,
-    init: function () {
-      try {
-        if (typeof window.Pi !== 'undefined' && window.Pi && typeof window.Pi.init === 'function') {
-          window.Pi.init({ version: '2.0' });
-          this.detected = true;
-          return true;
-        }
-      } catch (e) { /* never block */ }
-      return false;
-    },
-    authenticate: async function (scopes) {
-      try {
-        if (!window.Pi || typeof window.Pi.authenticate !== 'function') return null;
-        return await window.Pi.authenticate(scopes || ['username'], function () {});
-      } catch (e) { return null; }
-    },
+    get ready() { return piReady; },
+    get busy() { return piBusy; },
+    get sessionToken() { return sessionToken; },
+    get user() { return piUser; },
+    init: piInit,
+    signIn: piSignIn,
+    authenticate: piSignIn,
     createPayment: async function (payment, callbacks) {
       try {
         if (!window.Pi || typeof window.Pi.createPayment !== 'function') return null;
@@ -1412,11 +1506,35 @@ if (typeof module !== 'undefined' && module.exports) module.exports = NCP;
   };
 
   function updatePiPill() {
-    const ready = !!(window.NCAllyPi && window.NCAllyPi.detected);
-    els.piPill.textContent = ready ? '● ' + tx('piReady') : tx('piBrowser');
-    els.piPill.classList.toggle('pi', ready);
-    els.footPi.textContent = ready ? 'Pi SDK v2.0 · ' + tx('piReady') : 'Pi SDK: ' + tx('piBrowser');
+    const pi = window.NCAllyPi;
+    const ready = !!(pi && pi.ready);
+    const user = pi && pi.user;
+    const busy = !!(pi && pi.busy);
+    els.piPill.classList.toggle('pi', ready || !!user);
+    els.piPill.classList.toggle('on', !!user);
+    if (busy) {
+      els.piPill.textContent = tx('piSigningIn');
+      els.piPill.title = tx('piSignInTitle');
+    } else if (user) {
+      els.piPill.textContent = '● @' + (user.username || 'Pi');
+      els.piPill.title = tx('piSignedIn');
+    } else {
+      els.piPill.textContent = tx('piSignIn');
+      els.piPill.title = tx('piSignInTitle');
+    }
+    els.footPi.textContent = user
+      ? 'Pi · @' + (user.username || '') + ' · ' + tx('piSignedIn')
+      : (ready ? 'Pi SDK v2.0 · ' + tx('piReady') : 'Pi SDK: ' + tx('piBrowser'));
   }
+
+  els.piPill.addEventListener('click', async function () {
+    const pi = window.NCAllyPi;
+    if (pi.user) { toast(tx('piAlreadySignedIn')); return; }
+    if (pi.busy) return;
+    const u = await pi.signIn();
+    if (u) toast(tx('piSignInDone', { name: '@' + (u.username || '') }));
+    else toast(tx('piSignInFail'));
+  });
 
   /* ── language ── */
   function applyI18n() {
@@ -2132,13 +2250,25 @@ if (typeof module !== 'undefined' && module.exports) module.exports = NCP;
       if (saved === 'en' || saved === 'ko') state.lang = saved;
     } catch (e) {}
     applyI18n();
-    // Pi SDK (optional — only acts when Pi App Studio / Pi Browser injects window.Pi)
-    window.NCAllyPi.init();
+    // Pi Network (Pi App Studio): init, then authenticate on load ONLY inside Pi Browser
+    // (where window.Pi exists and init succeeds). Silent failure in ordinary browsers.
     updatePiPill();
+    Promise.resolve(window.NCAllyPi.init()).then(function (ok) {
+      updatePiPill();
+      if (ok && !window.NCAllyPi.user && !window.NCAllyPi.busy) return window.NCAllyPi.signIn();
+    }).catch(function () {});
     renderAll();
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => requestDraw()).catch(() => {});
   }
-  window.addEventListener('load', () => { if (!window.NCAllyPi.detected) { window.NCAllyPi.init(); updatePiPill(); } requestDraw(); });
+  window.addEventListener('load', () => {
+    if (!window.NCAllyPi.detected) {
+      Promise.resolve(window.NCAllyPi.init()).then(function (ok) {
+        updatePiPill();
+        if (ok && !window.NCAllyPi.user && !window.NCAllyPi.busy) return window.NCAllyPi.signIn();
+      }).catch(function () {});
+    }
+    requestDraw();
+  });
   boot();
 })();
 </script>

@@ -29,7 +29,7 @@ Created by **DaemiSam (대미샘)**
 | Output: one-page A4 print (`window.print()`) and CSV export (UTF-8 BOM for Excel) | 출력: A4 세로 1장 인쇄(`window.print()`), CSV 저장(UTF-8 BOM — 엑셀 한글 안 깨짐) |
 | Korean / English UI switch | 한국어 / English 화면 전환 |
 | Built-in sample files (G54 roughing T05, G55 semi-finishing T09, G56 finishing T12) | 「샘플 파일 불러오기」 내장 샘플 3종 |
-| Ready for Pi Browser (Pi App Studio): detects `window.Pi` and exposes `window.NCAllyPi` (`init / authenticate / createPayment`); no effect in normal browsers | Pi Browser(Pi App Studio) 대비: `window.Pi` 감지 후 `window.NCAllyPi`(`init / authenticate / createPayment`) 제공, 일반 브라우저에서는 영향 없음 |
+| Pi Network (Pi App Studio): loads `https://sdk.minepi.com/pi-sdk.js`, awaits `Pi.init({ version: "2.0" })`, then `Pi.authenticate(["username"], …)` → exchanges `accessToken` at App Studio `/pi/auth/v1/login` (session token kept in memory only). Header **Pi 로그인 / Pi Sign In** button; outside Pi Browser nothing runs and the NC analyzer works as before | Pi Network(Pi App Studio): `https://sdk.minepi.com/pi-sdk.js` 로드 → `Pi.init({ version: "2.0" })` 완료 후 `Pi.authenticate(["username"], …)` → `accessToken`을 App Studio `/pi/auth/v1/login`에서 교환(세션 토큰은 메모리에만 보관). 헤더 **Pi 로그인 / Pi Sign In** 버튼, Pi Browser 밖에서는 아무 동작 없이 NC 분석기 그대로 동작 |
 
 ---
 
@@ -49,6 +49,7 @@ Created by **DaemiSam (대미샘)**
 |---|---|
 | `index.html` | The entire app (HTML + CSS + JS, single file, offline-capable) |
 | `logo.png` | App logo (1024×1024) |
+| `pi-app-validation.txt` | Pi App Studio ownership validation token (exact 44-byte string, no newline) |
 
 ## Privacy / 개인정보
 
