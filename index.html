@@ -1402,7 +1402,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = NCP;
      Feature-detected: outside Pi Browser nothing runs and the NC analyzer
      works exactly the same.                                                */
   const PI_AUTH_LOGIN_URL = 'https://backend.appstudio-u7cm9zhmha0ruwv8.piappengine.com/pi/auth/v1/login';
-  const PI_AUTH_TIMEOUT_MS = 30000;
+  const PI_AUTH_TIMEOUT_MS = 12000;   // auth call timeout — keeps the header button usable outside Pi Browser
 
   let sessionToken = null;   // memory ONLY — never persisted (no localStorage / sessionStorage / cookie)
   let piUser = null;         // { uid, username } — from the App Studio login response ONLY
