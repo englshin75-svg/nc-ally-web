@@ -6,8 +6,8 @@
 <meta name="theme-color" content="#0a1120">
 <meta http-equiv="Content-Security-Policy" content="connect-src 'self' https://socialchain.app https://backend.appstudio-u7cm9zhmha0ruwv8.piappengine.com; script-src 'self' 'unsafe-inline' https://sdk.minepi.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:;">
 <script src="https://sdk.minepi.com/pi-sdk.js"></script>
-<meta name="description" content="NC Ally Web (Pi App Studio Edition) — MCT 공구 최소 기장 · TOOL LIST · 1px 공구경로 미리보기. 완전 클라이언트사이드, 파일은 외부로 전송되지 않습니다.">
-<title>NC Ally Web — Pi App Studio Edition</title>
+<meta name="description" content="NC Ally Web v2 (Pi App Studio Edition) — 실시간 3D 솔리드 가공 시뮬레이터 · MCT 공구 최소 기장 · TOOL LIST. 완전 클라이언트사이드, 파일은 외부로 전송되지 않습니다.">
+<title>NC Ally Web — 3D Solid Machining Simulator (Pi App Studio Edition)</title>
 <style>
 :root{
   --bg:#0a1120; --card:#101c33; --card-2:#0c1628; --line:#213654; --line-2:#182a45;
@@ -36,10 +36,10 @@ button{color:inherit;}
 .topbar{position:sticky;top:0;z-index:30;display:flex;align-items:center;gap:12px;padding:9px 18px;background:rgba(9,16,30,.93);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid var(--line-2);}
 .logo{width:38px;height:38px;border-radius:10px;background:linear-gradient(145deg,#14b8a6,#0f766e 60%,#115e59);display:grid;place-items:center;font-weight:800;font-size:15px;letter-spacing:.5px;color:#fff;box-shadow:0 2px 10px rgba(20,184,166,.35);position:relative;flex:0 0 auto;}
 .logo::after{content:"";position:absolute;right:5px;bottom:5px;width:6px;height:6px;border-radius:50%;background:#f87171;box-shadow:0 0 6px #f87171;}
-.brand-text{min-width:0;}
-.brand-line{display:flex;align-items:center;gap:8px;flex-wrap:wrap;}
-.brand-line h1{margin:0;font-size:18px;letter-spacing:.2px;font-weight:800;white-space:nowrap;}
-.edition{font-size:10.5px;font-weight:700;padding:2px 8px;border-radius:999px;background:var(--teal-bg);color:#5eead4;border:1px solid rgba(20,184,166,.35);white-space:nowrap;}
+.brand-text{min-width:0;flex:1 1 auto;overflow:hidden;}
+.brand-line{display:flex;align-items:center;gap:8px;flex-wrap:nowrap;min-width:0;}
+.brand-line h1{margin:0;font-size:18px;letter-spacing:.2px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;}
+.edition{font-size:10.5px;font-weight:700;padding:2px 8px;border-radius:999px;background:var(--teal-bg);color:#5eead4;border:1px solid rgba(20,184,166,.35);white-space:nowrap;flex:0 0 auto;}
 .brand-sub{font-size:11.5px;color:var(--muted);margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
 .spacer{flex:1;}
 .lang-switch{display:inline-flex;background:#0b162a;border:1px solid var(--line);border-radius:10px;padding:2px;flex:0 0 auto;}
@@ -50,16 +50,26 @@ button{color:inherit;}
 button.pill{cursor:pointer;transition:border-color .15s,background .15s,color .15s;}
 button.pill:hover{border-color:rgba(52,211,153,.5);color:#a7f3d0;}
 @media (max-width:760px){
-  .brand-sub{display:none;} .pill{padding:3px 8px;font-size:10.5px;max-width:130px;overflow:hidden;text-overflow:ellipsis;}
+  .brand-sub{display:none;} .pill{padding:3px 8px;font-size:10.5px;max-width:118px;overflow:hidden;text-overflow:ellipsis;}
   .brand-line h1{font-size:16px;} .edition{font-size:9.5px;padding:1px 6px;}
-  .topbar{padding:8px 12px;gap:9px;} .logo{width:34px;height:34px;font-size:13px;}
-  .lang-switch button{padding:5px 9px;font-size:12px;}
+  .topbar{padding:8px 10px;gap:8px;} .logo{width:32px;height:32px;font-size:12.5px;}
+  .lang-switch button{padding:4px 8px;font-size:11.5px;}
+}
+@media (max-width:600px){
+  .edition{display:none;}
+  .brand-line h1{font-size:15.5px;}
+  .pill{padding:4px 7px;font-size:10px;max-width:88px;}
+  .lang-switch button{padding:4px 7px;font-size:11px;}
+  .topbar{gap:6px;}
+}
+@media (max-width:370px){
+  .logo{display:none;}
 }
 
 /* ── layout ──────────────────────────────────────────── */
-.wrap{max-width:1440px;margin:0 auto;padding:14px 16px 8px;display:flex;flex-direction:column;gap:12px;}
+.wrap{max-width:1440px;margin:0 auto;padding:12px 16px 8px;display:flex;flex-direction:column;gap:12px;}
 .card{background:linear-gradient(180deg,#111e37 0%,#0d182c 100%);border:1px solid var(--line-2);border-radius:var(--radius);box-shadow:0 8px 26px rgba(0,0,0,.28);}
-@media (max-width:760px){ .wrap{padding:10px 10px 6px;gap:10px;} }
+@media (max-width:760px){ .wrap{padding:8px 8px 6px;gap:10px;} }
 
 /* ── buttons ─────────────────────────────────────────── */
 .btn{font-weight:700;border-radius:9px;padding:8px 13px;border:1px solid transparent;cursor:pointer;white-space:nowrap;line-height:1.2;font-size:13px;transition:filter .12s, transform .05s, background .12s;}
@@ -76,21 +86,113 @@ button.pill:hover{border-color:rgba(52,211,153,.5);color:#a7f3d0;}
 .icon-btn{background:#13233c;color:#cfe0f7;border:1px solid #28405f;border-radius:8px;width:30px;height:30px;font-size:15px;line-height:1;cursor:pointer;display:grid;place-items:center;padding:0;}
 .icon-btn:hover{background:#1c3354;}
 
-/* ── uploader ────────────────────────────────────────── */
-.upload-card{padding:10px;}
-.dropzone{display:flex;align-items:center;gap:13px;padding:11px 14px;border:1.5px dashed #2b4a75;border-radius:11px;background:rgba(12,23,42,.55);transition:border-color .15s, background .15s;}
-.dropzone.drag{border-color:#38bdf8;background:rgba(56,189,248,.09);}
-.dz-icon{width:38px;height:38px;border-radius:10px;background:rgba(56,189,248,.12);border:1px solid rgba(56,189,248,.3);display:grid;place-items:center;flex:0 0 auto;color:#7dd3fc;}
-.dz-text{min-width:0;flex:1;}
-.dz-text strong{display:block;font-size:13.5px;}
-.dz-text span{display:block;font-size:11.5px;color:var(--muted);}
-.dz-actions{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end;}
+/* ── 3D simulator hero ───────────────────────────────── */
+.sim-card{padding:10px 12px;display:flex;flex-direction:column;gap:8px;min-width:0;}
+.sim-head{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;}
+.card-title{margin:0;font-size:14px;font-weight:800;letter-spacing:.02em;display:flex;align-items:center;gap:6px;}
+.sim-dot{width:8px;height:8px;border-radius:50%;background:#34d399;box-shadow:0 0 8px #34d399;display:inline-block;animation:simpulse 1.6s ease-in-out infinite;}
+@keyframes simpulse{0%,100%{opacity:1;transform:scale(1);}50%{opacity:.55;transform:scale(.82);}}
+.badge-3d{font-family:var(--mono);font-size:10px;font-weight:800;color:#7dd3fc;background:rgba(56,189,248,.12);border:1px solid rgba(56,189,248,.3);border-radius:5px;padding:0 5px;}
+.view-btns{display:flex;gap:5px;flex-wrap:wrap;align-items:center;}
+.seg-btn{font-size:11.5px;font-weight:700;background:#10203a;border:1px solid #28405f;color:#b9cde9;border-radius:7px;padding:5px 8px;cursor:pointer;display:inline-flex;align-items:center;gap:4px;line-height:1.2;}
+.seg-btn kbd{font-family:var(--mono);font-size:9.5px;background:rgba(255,255,255,.08);border-radius:3px;padding:0 3px;color:#8ea4c4;}
+.seg-btn:hover{background:#18304f;}
+.seg-btn.on{background:var(--teal);border-color:#14b8a6;color:#fff;}
+.seg-btn.on kbd{background:rgba(255,255,255,.18);color:#e6fffb;}
+.sim-tools{display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:12px;color:var(--muted);}
+.chk{display:inline-flex;align-items:center;gap:5px;cursor:pointer;user-select:none;-webkit-user-select:none;color:#c9d9ef;font-size:12px;font-weight:600;}
+.chk input{accent-color:#14b8a6;width:14px;height:14px;margin:0;}
+.swatch{width:14px;height:3px;border-radius:2px;display:inline-block;}
+.sw-rapid{background:#38bdf8;} .sw-cut{background:#fb7185;}
+.sel-wrap{display:inline-flex;align-items:center;gap:5px;}
+select{font-size:12px;background:#0f1e36;color:#dbeafe;border:1px solid #28405f;border-radius:7px;padding:3px 6px;max-width:190px;}
+.zoom-btns{margin-left:auto;display:flex;gap:4px;}
+
+.viewport-wrap{position:relative;border-radius:12px;overflow:hidden;border:1px solid #1c314f;
+  background:radial-gradient(120% 90% at 50% 18%, #12233d 0%, #0a1426 46%, #050a15 100%);
+  height:clamp(300px, 50vh, 520px);}
+#simCanvas{display:block;width:100%;height:100%;touch-action:none;cursor:grab;outline:none;}
+#simCanvas.dragging{cursor:grabbing;}
+.sim-gizmo{position:absolute;left:6px;bottom:6px;width:54px;height:54px;pointer-events:none;opacity:.92;}
+
+.hud{position:absolute;pointer-events:none;font-family:var(--mono);color:#e8f2ff;font-size:11px;line-height:1.35;}
+.hud-tl{left:10px;top:10px;display:flex;flex-direction:column;gap:3px;background:rgba(6,13,26,.72);border:1px solid rgba(56,189,248,.26);border-radius:10px;padding:6px 9px 6px 8px;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);box-shadow:0 6px 18px rgba(0,0,0,.35);}
+.hud-tool{display:flex;align-items:center;gap:6px;font-weight:800;font-size:12.5px;white-space:nowrap;}
+.hud-tbadge{background:linear-gradient(180deg,#fbbf24,#d97706);color:#1c1304;border-radius:5px;padding:0 5px;font-size:10.5px;font-weight:900;letter-spacing:.02em;}
+.hud-tname{color:#f4f8ff;max-width:150px;overflow:hidden;text-overflow:ellipsis;}
+.hud-coords{display:flex;gap:8px;font-size:10.5px;color:#8fa8c9;white-space:nowrap;}
+.hud-coords b{color:#f1f7ff;font-weight:700;}
+.hud-row{display:flex;gap:8px;align-items:center;font-size:10.5px;color:#8fa8c9;white-space:nowrap;}
+.hud-row b{color:#f1f7ff;font-weight:700;}
+.hud-row small{font-size:9px;color:#6f88a8;margin-left:2px;}
+.hud-mode{font-size:9.5px;font-weight:800;padding:0 4px;border-radius:4px;background:rgba(56,189,248,.16);color:#7dd3fc;border:1px solid rgba(56,189,248,.35);}
+.hud-mode.cut{background:rgba(251,146,60,.18);color:#fdba74;border-color:rgba(251,146,60,.45);}
+.hud-tr{right:10px;top:10px;display:flex;flex-direction:column;align-items:flex-end;gap:4px;}
+.hud-prog{font-size:11px;font-weight:700;color:#cfe3ff;background:rgba(6,13,26,.72);border:1px solid rgba(56,189,248,.22);border-radius:8px;padding:3px 8px;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);white-space:nowrap;}
+.hud-prog b{color:#5eead4;font-weight:800;}
+.view-readout{font-family:var(--mono);font-size:9.5px;color:#7391b5;background:rgba(8,17,32,.6);border:1px solid #1d3352;border-radius:5px;padding:1px 6px;pointer-events:none;letter-spacing:.02em;white-space:nowrap;}
+.sim-empty{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;text-align:center;color:#88a3c8;font-size:12.5px;padding:16px;background:rgba(5,10,21,.5);}
+.sim-empty.hidden{display:none;}
+.sim-empty .ce-ico{font-size:24px;opacity:.7;}
+.sim-empty .ce-sub{font-size:11px;color:#5c7699;}
+
+.playbar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;}
+.play-btn{min-width:88px;display:inline-flex;align-items:center;justify-content:center;gap:4px;}
+.seek-wrap{flex:1 1 160px;min-width:120px;display:flex;align-items:center;}
+#seek{width:100%;height:22px;margin:0;cursor:pointer;accent-color:#14b8a6;background:transparent;-webkit-appearance:none;appearance:none;}
+#seek::-webkit-slider-runnable-track{height:6px;border-radius:999px;background:linear-gradient(to right,#14b8a6 0%,#38bdf8 var(--p,0%),#1a2c48 var(--p,0%));}
+#seek::-webkit-slider-thumb{-webkit-appearance:none;width:16px;height:16px;margin-top:-5px;border-radius:50%;background:#e6fffb;border:2px solid #14b8a6;box-shadow:0 0 8px rgba(20,184,166,.75);}
+#seek::-moz-range-track{height:6px;border-radius:999px;background:#1a2c48;}
+#seek::-moz-range-progress{height:6px;border-radius:999px;background:linear-gradient(to right,#14b8a6,#38bdf8);}
+#seek::-moz-range-thumb{width:14px;height:14px;border-radius:50%;background:#e6fffb;border:2px solid #14b8a6;}
+.speed-btns{display:flex;gap:3px;flex-wrap:nowrap;}
+.seg-btn.speed{padding:5px 7px;font-size:11px;min-width:34px;justify-content:center;}
+
+.stats-bar{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;}
+.stat{background:rgba(9,19,36,.75);border:1px solid var(--line-2);border-radius:9px;padding:5px 8px;min-width:0;}
+.stat-label{display:block;font-size:10px;color:var(--dim);font-weight:700;letter-spacing:.03em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.stat-val{display:block;font-family:var(--mono);font-size:13px;font-weight:800;color:#e8f1ff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.stat-val small{font-size:10px;font-weight:600;color:var(--muted);margin-left:2px;}
 @media (max-width:760px){
-  .dropzone{flex-wrap:wrap;gap:10px;padding:10px 11px;}
+  .sim-card{padding:8px 8px;}
+  .card-title{font-size:13px;}
+  .sim-tools{gap:8px;}
+  .viewport-wrap{height:clamp(250px, 40vh, 380px);}
+  .hud-tl{left:7px;top:7px;padding:5px 7px;gap:2px;}
+  .hud-tool{font-size:11.5px;}
+  .hud-tname{max-width:112px;}
+  .hud-coords{font-size:9.5px;gap:6px;}
+  .hud-row{font-size:9.5px;gap:6px;}
+  .hud-tr{right:7px;top:7px;}
+  .hud-prog{font-size:10px;padding:2px 6px;}
+  .view-readout{font-size:9px;}
+  .sim-gizmo{width:44px;height:44px;}
+  .playbar{gap:6px;}
+  .seg-btn.speed{padding:5px 6px;font-size:10.5px;min-width:30px;}
+  .stats-bar{grid-template-columns:repeat(3,minmax(0,1fr));}
+  .stats-bar .stat:nth-child(4),.stats-bar .stat:nth-child(5){display:block;}
+}
+@media (max-width:520px){
+  .stats-bar{grid-template-columns:repeat(3,minmax(0,1fr));}
+  .stats-bar .stat:nth-child(4){grid-column:span 1;}
+}
+
+/* ── uploader (compact) ──────────────────────────────── */
+.upload-card{padding:8px 10px;}
+.dropzone{display:flex;align-items:center;gap:10px;padding:8px 12px;border:1.5px dashed #2b4a75;border-radius:11px;background:rgba(12,23,42,.55);transition:border-color .15s, background .15s;cursor:pointer;}
+.dropzone.drag{border-color:#38bdf8;background:rgba(56,189,248,.09);}
+.dz-icon{width:32px;height:32px;border-radius:9px;background:rgba(56,189,248,.12);border:1px solid rgba(56,189,248,.3);display:grid;place-items:center;flex:0 0 auto;color:#7dd3fc;}
+.dz-text{min-width:0;flex:1;}
+.dz-text strong{display:block;font-size:13px;}
+.dz-text span{display:block;font-size:11px;color:var(--muted);}
+.dz-actions{display:flex;gap:7px;flex-wrap:wrap;justify-content:flex-end;}
+@media (max-width:760px){
+  .dropzone{flex-wrap:wrap;gap:8px;padding:8px 10px;}
   .dz-icon{display:none;}
   .dz-text{flex-basis:100%;}
+  .dz-text span{display:none;}
   .dz-actions{width:100%;justify-content:stretch;}
-  .dz-actions .btn{flex:1 1 auto;text-align:center;padding:9px 8px;font-size:12.5px;}
+  .dz-actions .btn{flex:1 1 auto;text-align:center;padding:8px 6px;font-size:12px;}
 }
 .file-area{padding:8px 2px 2px;}
 .file-area[hidden]{display:none;}
@@ -113,47 +215,11 @@ button.pill:hover{border-color:rgba(52,211,153,.5);color:#a7f3d0;}
 .rm-btn{background:transparent;border:1px solid transparent;color:var(--dim);border-radius:6px;width:24px;height:24px;cursor:pointer;font-size:13px;line-height:1;flex:0 0 auto;padding:0;}
 .rm-btn:hover{color:#fca5a5;border-color:rgba(248,113,113,.35);background:rgba(248,113,113,.08);}
 
-/* ── main grid ───────────────────────────────────────── */
-.main-grid{display:grid;grid-template-columns:minmax(0,1.12fr) minmax(0,1fr);gap:12px;align-items:start;}
-@media (max-width:980px){ .main-grid{grid-template-columns:minmax(0,1fr);} }
-.canvas-card{padding:10px 12px;display:flex;flex-direction:column;gap:8px;min-width:0;}
-.card-head{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;}
-.card-title{margin:0;font-size:14px;font-weight:800;letter-spacing:.02em;display:flex;align-items:center;gap:6px;}
-.px-tag{font-family:var(--mono);font-size:10.5px;font-weight:700;color:#7dd3fc;background:rgba(56,189,248,.12);border:1px solid rgba(56,189,248,.3);border-radius:5px;padding:0 5px;}
-.view-btns{display:flex;gap:5px;flex-wrap:wrap;align-items:center;}
-.seg-btn{font-size:11.5px;font-weight:700;background:#10203a;border:1px solid #28405f;color:#b9cde9;border-radius:7px;padding:5px 8px;cursor:pointer;display:inline-flex;align-items:center;gap:4px;line-height:1.2;}
-.seg-btn kbd{font-family:var(--mono);font-size:9.5px;background:rgba(255,255,255,.08);border-radius:3px;padding:0 3px;color:#8ea4c4;}
-.seg-btn:hover{background:#18304f;}
-.seg-btn.on{background:var(--teal);border-color:#14b8a6;color:#fff;}
-.seg-btn.on kbd{background:rgba(255,255,255,.18);color:#e6fffb;}
-.canvas-tools{display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:12px;color:var(--muted);}
-.chk{display:inline-flex;align-items:center;gap:5px;cursor:pointer;user-select:none;-webkit-user-select:none;color:#c9d9ef;font-size:12px;font-weight:600;}
-.chk input{accent-color:#14b8a6;width:14px;height:14px;margin:0;}
-.swatch{width:14px;height:3px;border-radius:2px;display:inline-block;}
-.sw-rapid{background:#38bdf8;} .sw-cut{background:#f87171;}
-.sel-wrap{display:inline-flex;align-items:center;gap:5px;}
-select{font-size:12px;background:#0f1e36;color:#dbeafe;border:1px solid #28405f;border-radius:7px;padding:3px 6px;max-width:190px;}
-.zoom-btns{margin-left:auto;display:flex;gap:4px;}
-.canvas-wrap{position:relative;border-radius:11px;overflow:hidden;border:1px solid #1c314f;background:#081120;height:clamp(260px,38vh,520px);}
-#toolpath{display:block;width:100%;height:100%;touch-action:none;cursor:grab;}
-#toolpath.dragging{cursor:grabbing;}
-.canvas-empty{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;text-align:center;color:#6c86a8;font-size:12.5px;pointer-events:none;padding:16px;}
-.canvas-empty.hidden{display:none;}
-.canvas-empty .ce-ico{font-size:22px;opacity:.6;}
-.canvas-empty .ce-sub{font-size:11px;color:#516b8d;}
-.view-readout{position:absolute;right:8px;top:7px;font-family:var(--mono);font-size:10px;color:#7391b5;background:rgba(8,17,32,.72);border:1px solid #1d3352;border-radius:5px;padding:1px 6px;pointer-events:none;letter-spacing:.02em;}
-.stats-bar{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;}
-.stat{background:rgba(9,19,36,.75);border:1px solid var(--line-2);border-radius:9px;padding:5px 8px;min-width:0;}
-.stat-label{display:block;font-size:10px;color:var(--dim);font-weight:700;letter-spacing:.03em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
-.stat-val{display:block;font-family:var(--mono);font-size:13px;font-weight:800;color:#e8f1ff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
-.stat-val small{font-size:10px;font-weight:600;color:var(--muted);margin-left:2px;}
-@media (max-width:520px){ .stats-bar{grid-template-columns:repeat(3,minmax(0,1fr));} }
-
 /* ── TOOL LIST ───────────────────────────────────────── */
 .tool-card{padding:10px 12px;display:flex;flex-direction:column;gap:8px;min-width:0;}
 .tl-icon{font-size:14px;}
 .stock-top{display:flex;align-items:center;gap:6px;font-size:11.5px;color:var(--muted);font-weight:600;}
-.stock-top input{width:88px;font-family:var(--mono);font-size:12px;background:#0f1e36;color:#e8f1ff;border:1px solid #2b4568;border-radius:7px;padding:3px 6px;text-align:right;}
+.stock-top input{width:104px;font-family:var(--mono);font-size:12px;background:#0f1e36;color:#e8f1ff;border:1px solid #2b4568;border-radius:7px;padding:3px 6px;text-align:right;}
 .stock-top input::placeholder{color:#5b7496;}
 .stock-top input:focus{outline:none;border-color:#14b8a6;box-shadow:0 0 0 2px rgba(20,184,166,.2);}
 .tool-actions{display:flex;align-items:center;gap:6px;flex-wrap:wrap;}
@@ -242,9 +308,8 @@ footer .foot-pi{font-family:var(--mono);font-size:10px;}
       <h1>NC Ally Web</h1>
       <span class="edition">Pi App Studio Edition</span>
     </div>
-    <div class="brand-sub" data-i18n="subtitle">MCT 공구 최소 기장 · TOOL LIST · 1px 공구경로 미리보기</div>
+    <div class="brand-sub" data-i18n="subtitle">MCT 공구 최소 기장 · TOOL LIST · 3D 솔리드 가공 시뮬레이터</div>
   </div>
-  <div class="spacer"></div>
   <div class="lang-switch" role="group" aria-label="Language">
     <button type="button" id="langKo" class="on" data-lang="ko">한국어</button>
     <button type="button" id="langEn" data-lang="en">EN</button>
@@ -254,20 +319,83 @@ footer .foot-pi{font-family:var(--mono);font-size:10px;}
 
 <main class="wrap">
 
-  <!-- ── upload / files ── -->
+  <!-- ═══════════ HERO: 3D Solid Machining Simulator ═══════════ -->
+  <section class="card sim-card" id="simCard">
+    <div class="sim-head">
+      <h2 class="card-title"><span class="sim-dot" aria-hidden="true"></span><span data-i18n="simTitle">3D 솔리드 가공 시뮬레이터</span><span class="badge-3d" id="simBadge">WebGL</span></h2>
+      <div class="view-btns">
+        <button type="button" class="seg-btn" data-view="top" id="btnTop">TOP <kbd>F2</kbd></button>
+        <button type="button" class="seg-btn" data-view="front" id="btnFront">FRONT <kbd>F3</kbd></button>
+        <button type="button" class="seg-btn on" data-view="iso" id="btnIso">ISO <kbd>F4</kbd></button>
+        <button type="button" class="btn btn-ghost btn-sm" id="btnResetView" data-i18n="btnResetView">초기화</button>
+      </div>
+    </div>
+    <div class="sim-tools">
+      <label class="chk"><input type="checkbox" id="chkStock" checked><span data-i18n="tglStock">소재(3D)</span></label>
+      <label class="chk"><input type="checkbox" id="chkTool" checked><span data-i18n="tglTool">공구</span></label>
+      <label class="chk"><input type="checkbox" id="chkPath" checked><span class="swatch sw-cut"></span><span data-i18n="tglPath">경로선(1px)</span></label>
+      <label class="chk"><input type="checkbox" id="chkG00" checked><span class="swatch sw-rapid"></span><span data-i18n="tglG00">G00</span></label>
+      <label class="sel-wrap"><span data-i18n="toolFilter">공구 필터</span><select id="toolFilter"></select></label>
+      <div class="zoom-btns">
+        <button type="button" class="icon-btn" id="btnZoomOut" data-i18n-title="zoomOut" title="축소">−</button>
+        <button type="button" class="icon-btn" id="btnZoomIn" data-i18n-title="zoomIn" title="확대">+</button>
+      </div>
+    </div>
+    <div class="viewport-wrap" id="viewportWrap">
+      <canvas id="simCanvas" tabindex="0" aria-label="3D solid machining simulator"></canvas>
+      <canvas id="simGizmo" class="sim-gizmo" width="112" height="112" aria-hidden="true"></canvas>
+      <div class="hud hud-tl" id="hud">
+        <div class="hud-tool"><span class="hud-tbadge" id="hudToolNo">T–</span><span class="hud-tname" id="hudToolName">—</span></div>
+        <div class="hud-coords"><span>X <b id="hudX">0.00</b></span><span>Y <b id="hudY">0.00</b></span><span>Z <b id="hudZ">0.00</b></span></div>
+        <div class="hud-row"><span>F <b id="hudF">0</b><small>mm/min</small></span><span class="hud-mode" id="hudMode">G00</span></div>
+      </div>
+      <div class="hud hud-tr">
+        <div class="hud-prog"><span data-i18n="hudProgress">진행률</span> <b id="hudProg">0%</b></div>
+        <div class="view-readout" id="viewReadout">AZ 45° · EL 35.3°</div>
+      </div>
+      <div class="sim-empty hidden" id="simEmpty">
+        <div class="ce-ico">◈</div>
+        <div data-i18n="emptyCanvas">NC 파일을 불러오거나 샘플 파일 불러오기를 누르세요</div>
+        <div class="ce-sub" data-i18n="emptyCanvasSub3d">G01~G03 절삭이 3D 소재를 실시간으로 깎아냅니다</div>
+      </div>
+    </div>
+    <div class="playbar">
+      <button type="button" class="btn btn-primary btn-sm play-btn" id="btnPlay">▶ <span id="btnPlayLabel" data-i18n="btnPlay">재생</span></button>
+      <button type="button" class="btn btn-ghost btn-sm" id="btnRestart" data-i18n="btnRestart">처음부터</button>
+      <div class="seek-wrap">
+        <input type="range" id="seek" min="0" max="1000" step="1" value="0" aria-label="Progress">
+      </div>
+      <div class="speed-btns" role="group" aria-label="Playback speed">
+        <button type="button" class="seg-btn speed" data-speed="0.5">0.5×</button>
+        <button type="button" class="seg-btn speed on" data-speed="1">1×</button>
+        <button type="button" class="seg-btn speed" data-speed="2">2×</button>
+        <button type="button" class="seg-btn speed" data-speed="5">5×</button>
+        <button type="button" class="seg-btn speed" data-speed="10">10×</button>
+      </div>
+    </div>
+    <div class="stats-bar">
+      <div class="stat"><span class="stat-label" data-i18n="statLines">총 줄 수</span><span class="stat-val" id="statLines">0</span></div>
+      <div class="stat"><span class="stat-label" data-i18n="statCut">절삭 거리</span><span class="stat-val" id="statCut">0<small>mm</small></span></div>
+      <div class="stat"><span class="stat-label" data-i18n="statRapid">급이송 거리</span><span class="stat-val" id="statRapid">0<small>mm</small></span></div>
+      <div class="stat"><span class="stat-label" data-i18n="statTime">예상 시간</span><span class="stat-val" id="statTime">0:00:00</span></div>
+      <div class="stat"><span class="stat-label" data-i18n="statTools">공구 수</span><span class="stat-val" id="statTools">0</span></div>
+    </div>
+  </section>
+
+  <!-- ── upload / files (compact) ── -->
   <section class="card upload-card">
     <div class="dropzone" id="dropzone">
       <div class="dz-icon" aria-hidden="true">
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4"/><path d="M6 10l6-6 6 6"/><path d="M4 20h16"/></svg>
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4"/><path d="M6 10l6-6 6 6"/><path d="M4 20h16"/></svg>
       </div>
       <div class="dz-text">
         <strong data-i18n="dropTitle">NC 파일을 여기로 끌어다 놓거나</strong>
         <span data-i18n="dropSub">.nc · .tap · .cnc · .txt · .gcode · .min — UTF-8 / EUC-KR(CP949) 자동 인식 · 여러 파일 동시에</span>
       </div>
       <div class="dz-actions">
-        <button type="button" id="btnPick" class="btn btn-primary" data-i18n="btnPick">NC 파일 선택</button>
-        <button type="button" id="btnSample" class="btn btn-accent" data-i18n="btnSample">샘플 파일 불러오기</button>
-        <button type="button" id="btnClear" class="btn btn-ghost" data-i18n="btnClear">전체 비우기</button>
+        <button type="button" id="btnPick" class="btn btn-primary btn-sm" data-i18n="btnPick">NC 파일 선택</button>
+        <button type="button" id="btnSample" class="btn btn-accent btn-sm" data-i18n="btnSample">샘플 파일 불러오기</button>
+        <button type="button" id="btnClear" class="btn btn-ghost btn-sm" data-i18n="btnClear">전체 비우기</button>
       </div>
     </div>
     <input id="fileInput" type="file" hidden multiple accept=".nc,.tap,.cnc,.txt,.gcode,.min">
@@ -281,82 +409,42 @@ footer .foot-pi{font-family:var(--mono);font-size:10px;}
     </div>
   </section>
 
-  <!-- ── canvas + TOOL LIST ── -->
-  <div class="main-grid">
-
-    <section class="card canvas-card">
-      <div class="card-head">
-        <h2 class="card-title"><span data-i18n="canvasTitle">공구경로 미리보기</span><span class="px-tag">1px</span></h2>
-        <div class="view-btns">
-          <button type="button" class="seg-btn" data-view="top" id="btnTop">TOP <kbd>F2</kbd></button>
-          <button type="button" class="seg-btn" data-view="front" id="btnFront">FRONT <kbd>F3</kbd></button>
-          <button type="button" class="seg-btn on" data-view="iso" id="btnIso">ISO <kbd>F4</kbd></button>
-          <button type="button" class="btn btn-ghost btn-sm" id="btnResetView" data-i18n="btnResetView">초기화</button>
-        </div>
+  <!-- ── TOOL LIST ── -->
+  <section class="card tool-card">
+    <div class="sim-head">
+      <h2 class="card-title"><span class="tl-icon" aria-hidden="true">📋</span> TOOL LIST</h2>
+      <div class="stock-top">
+        <label for="stockTopInput" data-i18n="stockTopLabel">소재 상단 Z (mm):</label>
+        <input id="stockTopInput" type="number" step="0.01" inputmode="decimal" data-i18n-ph="stockTopPhAuto" placeholder="자동" data-i18n-title="stockTopTitle" title="비우면 자동 — XY 이동이 있는 절삭 블록의 최고 Z">
       </div>
-      <div class="canvas-tools">
-        <label class="chk"><input type="checkbox" id="chkRapid" checked><span class="swatch sw-rapid"></span><span data-i18n="chkRapid">G00 급이송</span></label>
-        <label class="chk"><input type="checkbox" id="chkCut" checked><span class="swatch sw-cut"></span><span data-i18n="chkCut">G01~G03 절삭</span></label>
-        <label class="sel-wrap"><span data-i18n="toolFilter">공구 필터</span><select id="toolFilter"></select></label>
-        <div class="zoom-btns">
-          <button type="button" class="icon-btn" id="btnZoomOut" data-i18n-title="zoomOut" title="축소">−</button>
-          <button type="button" class="icon-btn" id="btnZoomIn" data-i18n-title="zoomIn" title="확대">+</button>
-        </div>
-      </div>
-      <div class="canvas-wrap" id="canvasWrap">
-        <canvas id="toolpath" aria-label="Toolpath preview"></canvas>
-        <div class="view-readout" id="viewReadout">AZ 45° · EL 35.3°</div>
-        <div class="canvas-empty" id="canvasEmpty">
-          <div class="ce-ico">◎</div>
-          <div data-i18n="emptyCanvas">NC 파일을 불러오거나 샘플 파일 불러오기를 누르세요</div>
-          <div class="ce-sub" data-i18n="emptyCanvasSub">G00 급이송은 하늘색, G01~G03 절삭은 빨간색 1px 선으로 표시됩니다</div>
-        </div>
-      </div>
-      <div class="stats-bar">
-        <div class="stat"><span class="stat-label" data-i18n="statLines">총 줄 수</span><span class="stat-val" id="statLines">0</span></div>
-        <div class="stat"><span class="stat-label" data-i18n="statCut">절삭 거리</span><span class="stat-val" id="statCut">0<small>mm</small></span></div>
-        <div class="stat"><span class="stat-label" data-i18n="statRapid">급이송 거리</span><span class="stat-val" id="statRapid">0<small>mm</small></span></div>
-        <div class="stat"><span class="stat-label" data-i18n="statTime">예상 시간</span><span class="stat-val" id="statTime">0:00:00</span></div>
-        <div class="stat"><span class="stat-label" data-i18n="statTools">공구 수</span><span class="stat-val" id="statTools">0</span></div>
-      </div>
-    </section>
-
-    <section class="card tool-card">
-      <div class="card-head">
-        <h2 class="card-title"><span class="tl-icon" aria-hidden="true">📋</span> TOOL LIST</h2>
-        <div class="stock-top">
-          <label for="stockTopInput" data-i18n="stockTopLabel">소재 상단 Z (mm):</label>
-          <input id="stockTopInput" type="number" step="0.01" inputmode="decimal" data-i18n-ph="stockTopPhAuto" placeholder="자동" data-i18n-title="stockTopTitle" title="비우면 자동 — XY 이동이 있는 절삭 블록의 최고 Z">
-        </div>
-      </div>
-      <div class="tool-actions">
-        <button type="button" id="btnPrint" class="btn btn-primary btn-sm">🖨 <span data-i18n="btnPrint">A4 인쇄하기</span></button>
-        <button type="button" id="btnCsv" class="btn btn-secondary btn-sm">⬇ <span data-i18n="btnCsv">CSV 저장</span></button>
-        <span class="stock-note" id="stockNote"></span>
-      </div>
-      <div class="table-scroll">
-        <table class="tool-table" id="toolTable">
-          <thead>
-            <tr>
-              <th data-i18n="thT">T번호</th>
-              <th data-i18n="thTool">공구명 (Ø / R)</th>
-              <th data-i18n="thZmax">최고점 Z</th>
-              <th data-i18n="thZmin">최저점 Z</th>
-              <th data-i18n="thDepth">가공 깊이</th>
-              <th><span data-i18n="thMinlen">필요 최소 기장</span><span class="th-sub" data-i18n="thMinlenSub">(mm 이상)</span></th>
-              <th data-i18n="thCheck">물림 확인</th>
-            </tr>
-          </thead>
-          <tbody id="toolBody"></tbody>
-        </table>
-      </div>
-      <div class="tool-notes">
-        <p data-i18n="note1">※ 필요 최소 기장 = (전체 가공깊이 + 여유 5mm)를 5mm 단위로 1회 올림 — NC Ally와 같은 공식 (예: 4.5 → 10 mm 이상, 16.0 → 25 mm 이상). 같은 T번호가 여러 파일에 걸리면 가장 긴 값.</p>
-        <p data-i18n="note2">※ 최고점 Z 는 XY 이동이 있는 절삭 블록(G01~G03)의 Z 만 사용 — G00 급이송과 수직 허공 G01 진입(예: Z10.43)은 제외. 최저점 Z 는 절삭 블록의 가장 낮은 Z.</p>
-        <p data-i18n="note3">※ 물림 확인 칸을 클릭하면 □ → ☑ 로 바뀝니다 (인쇄·CSV에 그대로 반영).</p>
-      </div>
-    </section>
-  </div>
+    </div>
+    <div class="tool-actions">
+      <button type="button" id="btnPrint" class="btn btn-primary btn-sm">🖨 <span data-i18n="btnPrint">A4 인쇄하기</span></button>
+      <button type="button" id="btnCsv" class="btn btn-secondary btn-sm">⬇ <span data-i18n="btnCsv">CSV 저장</span></button>
+      <span class="stock-note" id="stockNote"></span>
+    </div>
+    <div class="table-scroll">
+      <table class="tool-table" id="toolTable">
+        <thead>
+          <tr>
+            <th data-i18n="thT">T번호</th>
+            <th data-i18n="thTool">공구명 (Ø / R)</th>
+            <th data-i18n="thZmax">최고점 Z</th>
+            <th data-i18n="thZmin">최저점 Z</th>
+            <th data-i18n="thDepth">가공 깊이</th>
+            <th><span data-i18n="thMinlen">필요 최소 기장</span><span class="th-sub" data-i18n="thMinlenSub">(mm 이상)</span></th>
+            <th data-i18n="thCheck">물림 확인</th>
+          </tr>
+        </thead>
+        <tbody id="toolBody"></tbody>
+      </table>
+    </div>
+    <div class="tool-notes">
+      <p data-i18n="note1">※ 필요 최소 기장 = (전체 가공깊이 + 여유 5mm)를 5mm 단위로 1회 올림 — NC Ally와 같은 공식 (예: 4.5 → 10 mm 이상, 16.0 → 25 mm 이상). 같은 T번호가 여러 파일에 걸리면 가장 긴 값.</p>
+      <p data-i18n="note2">※ 최고점 Z 는 XY 이동이 있는 절삭 블록(G01~G03)의 Z 만 사용 — G00 급이송과 수직 허공 G01 진입(예: Z10.43)은 제외. 최저점 Z 는 절삭 블록의 가장 낮은 Z.</p>
+      <p data-i18n="note3">※ 물림 확인 칸을 클릭하면 □ → ☑ 로 바뀝니다 (인쇄·CSV에 그대로 반영).</p>
+    </div>
+  </section>
 </main>
 
 <footer>
@@ -1122,81 +1210,96 @@ const NCP = (() => {
     }
     return out;
   }
+  /* ── built-in 3-tool mold sample (G54 rough / G55 semi / G56 ball finish) ──
+     Real 3D result: 78×54 pocket (−6.0) → 52×32 pocket (−9.5) → 34×20 curved
+     ball-nose dish (rim −9.5 → centre −12.0) → Ø13 core well (−16.0).
+     Tool lengths stay exact: T05 = 25 mm+ (zMin −16.0, XY zMax 0.0),
+     T09 = 15 mm+ (zMin −9.5, XY zMax 0.0), T12 = 20 mm+ (zMin −12.0, XY zMax −0.010). */
+  function _rrExtent(a, b, rc, y) {
+    const ay = Math.abs(y);
+    if (ay > b + 1e-9) return null;
+    if (ay <= b - rc) return a;
+    const dy = ay - (b - rc);
+    return (a - rc) + Math.sqrt(Math.max(0, rc * rc - dy * dy));
+  }
+  function _rrStart(a, b, rc, ccw) { return ccw ? [-(a - rc), -b] : [a - rc, -b]; }
+  function _sampleHead(out, tag, title, t, offset, spindle) {
+    const tn = String(t).padStart(2, '0');
+    out.push('%',
+      '(TOOL:' + tag + ')',
+      '(' + title + ')',
+      'G90 G80 G00 G17 G40 G49 G21',
+      'M6 T' + tn, 'M200', 'G5.1Q1R8', 'G43 H' + tn, 'M03 S' + spindle, offset,
+      'G00 X0.0 Y0.0', 'Z100.');
+  }
+  function _sampleFoot(out) {
+    out.push('G00 Z50.000', 'M09', 'M05', 'G91 G28 Z0.', 'G90', 'M30', '%');
+  }
+  function _samplePass(out, a, b, rc, z, feed, plunge) {
+    const st = _rrStart(a, b, rc, true);
+    out.push('G00 Z2.000', 'G00 X' + _f3(st[0]) + ' Y' + _f3(st[1]), 'G01 Z' + _f3(z) + ' F' + plunge);
+    for (const ln of _roundedRectLines(a, b, rc, true, String(feed))) out.push(ln);
+  }
+  function _sampleRaster(out, a, b, rc, ys, z, feed, plunge) {
+    for (let k = 0; k < ys.length; k++) {
+      const y = ys[k];
+      const xm = _rrExtent(a, b, rc, y);
+      if (xm === null || xm <= 0.05) continue;
+      const dir = (k % 2 === 0) ? 1 : -1;
+      const x0 = dir > 0 ? -xm : xm;
+      const x1 = dir > 0 ? xm : -xm;
+      out.push('G00 Z2.000', 'G00 X' + _f3(x0) + ' Y' + _f3(y), 'G01 Z' + _f3(z) + ' F' + plunge,
+        'G01 X' + _f3(x1) + ' Y' + _f3(y) + ' F' + feed);
+    }
+  }
   function buildSampleFiles() {
-    // ── O0101 · G54 · T05 F13R2.5 roughing — z_min -16.0, xy z_max 0.0 ──
-    const L1 = [
-      '%',
-      '(TOOL:F13R2.5 DIA:13. CORNER-R:2.5)',
-      '(DAEMISAM MOLD ROUGHING - G54 - T05)',
-      'G90 G80 G00 G17 G40 G49 G21',
-      'M6 T05', 'M200', 'G5.1Q1R8', 'G43 H05', 'M03 S4800', 'G54',
-      'G00 X0.0 Y0.0', 'Z100.', 'X28.000 Y-28.000', 'Z1.000', 'M08',
-      'G01 Z0.020 F700',
-      'G01 X28.000 Y-28.000 Z0.000 F1200'
-    ];
-    for (let i = 0; i < 9; i++) {
-      const z = -2.0 * i;
-      if (i > 0) {
-        L1.push('G01 Z' + _f3(z) + ' F700');
-        L1.push('G01 X28.000 Y-28.000 Z' + _f3(z) + ' F1200');
-      }
-      for (const ln of _roundedRectLines(38, 28, 10, false, '1200')) L1.push(ln);
-      L1.push('G01 X18.000 Y-14.000 F1200');
-      for (const ln of _roundedRectLines(24, 14, 6, false, null)) L1.push(ln);
+    // ── O0101 · G54 · T05 F13R2.5 roughing — outer 78×54 (−6.0), mid 52×32 (−9.0), core well Ø13 (−16.0) ──
+    const L1 = [];
+    _sampleHead(L1, 'F13R2.5 DIA:13. CORNER-R:2.5', 'DAEMISAM MOLD ROUGHING - G54 - T05', 5, 'G54', 4800);
+    L1.push('X-32.500 Y-20.500', 'Z1.000', 'M08', 'G01 Z0.020 F700',
+      'G01 X-31.500 Y-20.500 Z0.000 F1200', 'G00 Z2.000');
+    // outer pocket 78×54 R16 → Ø13 centre-line inset (32.5, 20.5, 9.5)
+    for (const z of [-3.0, -6.0]) {
+      _samplePass(L1, 32.5, 20.5, 9.5, z, 1800, 700);
+      _sampleRaster(L1, 32.5, 20.5, 9.5, [-15.0, -5.0, 5.0, 15.0], z, 1800, 700);
     }
-    L1.push('G00 Z50.000', 'M09', 'M05', 'G91 G28 Z0.', 'G90', 'M30', '%');
+    // middle pocket 52×32 R12 → inset (19.5, 9.5, 3.5), floor −9.0 (0.5 stock for T09)
+    _samplePass(L1, 19.5, 9.5, 3.5, -9.0, 1600, 650);
+    _sampleRaster(L1, 19.5, 9.5, 3.5, [-5.0, 5.0], -9.0, 1600, 650);
+    // core well Ø13 × 16 deep at centre
+    L1.push('G00 Z2.000', 'G00 X0.000 Y0.000', 'G01 Z-8.000 F500', 'G01 Z-16.000 F350');
+    _sampleFoot(L1);
 
-    // ── O0102 · G55 · T09 F21R4 semi-finishing — z_min -9.5, xy z_max 0.0 ──
-    const L2 = [
-      '%',
-      '(TOOL:F21R4 DIA:21. CORNER-R:4.)',
-      '(DAEMISAM MOLD SEMI-FINISH - G55 - T09)',
-      'G90 G80 G00 G17 G40 G49 G21',
-      'M6 T09', 'M200', 'G5.1Q1R8', 'G43 H09', 'M03 S3200', 'G55',
-      'G00 X0.0 Y0.0', 'Z100.', 'X-26.000 Y-24.000', 'Z1.000', 'M08',
-      'G01 Z0.020 F600',
-      'G01 X-26.000 Y-24.000 Z0.000 F1000'
-    ];
-    const lv2 = [[34, 24, 8, 0.0], [33.5, 23.5, 8, -3.0], [33, 23, 8, -6.2], [33, 23, 8, -9.5]];
-    for (let k = 0; k < lv2.length; k++) {
-      const a = lv2[k][0], b = lv2[k][1], rc = lv2[k][2], z = lv2[k][3];
-      if (k > 0) {
-        L2.push('G01 Z' + _f3(z) + ' F700');
-        L2.push('G01 X' + _f3(-(a - rc)) + ' Y' + _f3(-b) + ' Z' + _f3(z) + ' F1000');
-      }
-      for (const ln of _roundedRectLines(a, b, rc, true, k === 0 ? '1000' : null)) L2.push(ln);
-    }
-    L2.push('G00 Z50.000', 'M09', 'M05', 'G91 G28 Z0.', 'G90', 'M30', '%');
+    // ── O0102 · G55 · T09 F21R4 semi-finish — 52×32 floor to −9.5 ──
+    const L2 = [];
+    _sampleHead(L2, 'F21R4 DIA:21. CORNER-R:4.', 'DAEMISAM MOLD SEMI-FINISH - G55 - T09', 9, 'G55', 3200);
+    L2.push('X-15.500 Y-5.500', 'Z1.000', 'M08', 'G01 Z0.020 F700',
+      'G01 X-14.500 Y-5.500 Z0.000 F1200', 'G00 Z2.000');
+    _samplePass(L2, 15.5, 5.5, 1.5, -9.5, 1500, 650);
+    _sampleRaster(L2, 15.5, 5.5, 1.5, [0.0], -9.5, 1500, 650);
+    _sampleFoot(L2);
 
-    // ── O0103 · G56 · T12 B6 ball finishing — vertical G01 air plunge at Z10.428 (must NOT become z_max!)
-    //    xy z_max = -0.01, z_min = -12.0 ──
-    const L3 = [
-      '%',
-      '(TOOL:B6 DIA:6. CORNER-R:3.)',
-      '(DAEMISAM MOLD FINISHING - G56 - T12)',
-      'G90 G80 G00 G17 G40 G49 G21',
-      'M6 T12', 'M200', 'G5.1Q1R8', 'G43 H12', 'M03 S6500', 'G56',
-      'G00 X0.0 Y0.0', 'Z100.', 'X38.343 Y1.513', 'Z11.428', 'M08',
-      'G01 Z10.428 F1500',
-      'Z-0.010',
-      'G03 X37.257 Y0.045 I0.414 J-1.442',
-      'G01 X-24.000 Y-26.000 Z-0.010 F1500'
-    ];
-    for (const ln of _roundedRectLines(36, 26, 12, true, '1500')) L3.push(ln);
-    const lv3 = [
-      [33, 23, 10, -1.5], [30, 20, 9, -3.0], [27, 17, 8, -4.5], [24, 14, 7, -6.0],
-      [21, 12, 6, -7.5], [18, 10, 5, -9.0], [15, 8, 4, -10.5], [12, 6, 3, -12.0]
-    ];
-    for (const [a, b, rc, z] of lv3) {
-      L3.push('G01 X' + _f3(-(a - rc)) + ' Y' + _f3(-b) + ' Z' + _f3(z) + ' F1500');
-      for (const ln of _roundedRectLines(a, b, rc, true, null)) L3.push(ln);
+    // ── O0103 · G56 · T12 B6 ball-nose finishing — 34×20 curved dish to −12.0 ──
+    const L3 = [];
+    _sampleHead(L3, 'B6 DIA:6. CORNER-R:3.', 'DAEMISAM MOLD BALL FINISH - G56 - T12', 12, 'G56', 6500);
+    L3.push('X-23.000 Y-24.000', 'Z11.428', 'M08', 'G01 Z10.428 F1500', 'Z-0.010',
+      'G01 X-20.000 Y-24.000 Z-0.010 F1500');
+    L3.push('G01 X-23.000 Y-24.000');
+    for (const ln of _roundedRectLines(36, 24, 13, true, '1500')) L3.push(ln);   // top edge pass at Z-0.010 → XY zMax
+    // ball-nose 3D dish contour passes: scaled rings, rim −9.5 → centre −12.0 (z = −12 + 2.5·s²)
+    const rings = [[1.00, -9.500], [0.82, -10.319], [0.64, -10.976], [0.46, -11.471], [0.28, -11.804], [0.12, -11.964]];
+    for (const [s, z] of rings) {
+      const a = 17 * s, b = 10 * s, rc = 8 * s;
+      const st = _rrStart(a, b, rc, true);
+      L3.push('G00 Z2.000', 'G00 X' + _f3(st[0]) + ' Y' + _f3(st[1]), 'G00 Z' + _f3(z + 1.5), 'G01 Z' + _f3(z) + ' F700');
+      for (const ln of _roundedRectLines(a, b, rc, true, '1500')) L3.push(ln);
     }
-    // full-circle boss passes (G03 / G02 360°) at Z-12.0
-    L3.push('G01 X3.000 Y0.000 Z-12.000 F1200');
-    L3.push('G03 X3.000 Y0.000 I-3.000 J0.000 F1200');
-    L3.push('G01 X4.000 Y0.000');
-    L3.push('G02 X4.000 Y0.000 I-4.000 J0.000');
-    L3.push('G00 Z50.000', 'M09', 'M05', 'G91 G28 Z0.', 'G90', 'M30', '%');
+    // centre clean circles at −12.000
+    L3.push('G00 Z2.000', 'G00 X2.500 Y0.000', 'G00 Z-10.500', 'G01 Z-12.000 F600',
+      'G03 X2.500 Y0.000 I-2.500 J0.000 F1200',
+      'G01 X4.000 Y0.000',
+      'G02 X4.000 Y0.000 I-4.000 J0.000');
+    _sampleFoot(L3);
 
     return [
       { name: 'O0101_G54_T05_F13R2.5_Rough.nc', text: L1.join('\r\n') },
@@ -1223,7 +1326,9 @@ if (typeof module !== 'undefined' && module.exports) module.exports = NCP;
 
 <script>
 /* =====================================================================
-   NC Ally Web — application layer (vanilla JS, zero dependencies)
+   NC Ally Web v2 — application layer (vanilla JS, zero dependencies)
+   · Real-time 3D solid machining simulator (pure WebGL 1.0 + Canvas2D fallback)
+   · NC parser (NCP block above) is preserved verbatim from v1.
    ===================================================================== */
 (function () {
   'use strict';
@@ -1234,22 +1339,26 @@ if (typeof module !== 'undefined' && module.exports) module.exports = NCP;
   /* ── i18n ── */
   const I18N = {
     ko: {
-      subtitle: 'MCT 공구 최소 기장 · TOOL LIST · 1px 공구경로 미리보기',
+      subtitle: 'MCT 공구 최소 기장 · TOOL LIST · 3D 솔리드 가공 시뮬레이터',
       piReady: 'Pi SDK 연결됨', piBrowser: '일반 브라우저 모드',
       piSignIn: 'Pi 로그인', piSigningIn: 'Pi 로그인 중…', piSignInTitle: 'Pi Browser에서 Pi 계정으로 로그인',
       piSignedIn: 'Pi 로그인됨', piSignInDone: '{name} 님으로 Pi 로그인되었습니다',
       piSignInFail: 'Pi 로그인을 할 수 없습니다 — Pi Browser에서 열어 주세요', piAlreadySignedIn: '이미 Pi 로그인되어 있습니다',
+      simTitle: '3D 솔리드 가공 시뮬레이터', badge3d: 'WebGL', badge2d: '2D 엔진',
+      tglStock: '소재(3D)', tglTool: '공구', tglPath: '경로선(1px)', tglG00: 'G00',
+      btnPlay: '재생', btnPause: '일시정지', btnRestart: '처음부터', hudProgress: '진행률',
+      emptyCanvas: 'NC 파일을 불러오거나 샘플 파일 불러오기를 누르세요',
+      emptyCanvasSub: 'G00 급이송은 하늘색, G01~G03 절삭은 빨간색 1px 선으로 표시됩니다',
+      emptyCanvasSub3d: 'G01~G03 절삭이 3D 소재를 실시간으로 깎아냅니다',
       dropTitle: 'NC 파일을 여기로 끌어다 놓거나',
       dropSub: '.nc · .tap · .cnc · .txt · .gcode · .min — UTF-8 / EUC-KR(CP949) 자동 인식 · 여러 파일 동시에',
       btnPick: 'NC 파일 선택', btnSample: '샘플 파일 불러오기', btnClear: '전체 비우기',
       filesTitle: '작업 파일', fileCount: '{n}개', offsetNone: '좌표계 없음',
       linesUnit: '{n}줄', viaH: 'H로 인식', noTool: '공구 미인식', remove: '제거',
-      canvasTitle: '공구경로 미리보기', btnResetView: '초기화',
+      canvasTitle: '3D 솔리드 가공 시뮬레이터', btnResetView: '초기화',
       chkRapid: 'G00 급이송', chkCut: 'G01~G03 절삭', toolFilter: '공구 필터', allTools: '전체 공구',
       zoomIn: '확대', zoomOut: '축소',
       statLines: '총 줄 수', statCut: '절삭 거리', statRapid: '급이송 거리', statTime: '예상 시간', statTools: '공구 수',
-      emptyCanvas: 'NC 파일을 불러오거나 샘플 파일 불러오기를 누르세요',
-      emptyCanvasSub: 'G00 급이송은 하늘색, G01~G03 절삭은 빨간색 1px 선으로 표시됩니다',
       stockTopLabel: '소재 상단 Z (mm):', stockTopPhAuto: '자동',
       stockTopTitle: '비우면 자동 — XY 이동이 있는 절삭 블록의 최고 Z',
       stockTopNoteAuto: '소재 상단 Z: {v} mm (자동 · XY 실제 절삭 최고점)',
@@ -1261,7 +1370,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = NCP;
       note2: '※ 최고점 Z 는 XY 이동이 있는 절삭 블록(G01~G03)의 Z 만 사용 — G00 급이송과 수직 허공 G01 진입(예: Z10.43)은 제외. 최저점 Z 는 절삭 블록의 가장 낮은 Z.',
       note3: '※ 물림 확인 칸을 클릭하면 □ → ☑ 로 바뀝니다 (인쇄·CSV에 그대로 반영).',
       minlenFmt: '{v} mm 이상', emptyTable: 'NC 파일을 불러오면 여기에 공구 목록이 표시됩니다.',
-      sampleLoaded: '샘플 NC 파일 3개를 불러왔습니다 (G54 황삭 · G55 중삭 · G56 정삭)',
+      sampleLoaded: '샘플 NC 3개 — 3D 몰드 가공 시뮬레이션 (G54 황삭 · G55 중삭 · G56 볼 정삭)',
       sampleAlready: '샘플 파일은 이미 불러와 있습니다',
       cleared: '모든 파일을 비웠습니다',
       skipped: '{n}개 항목은 텍스트 NC가 아니어서 건너뛰었습니다',
@@ -1272,22 +1381,26 @@ if (typeof module !== 'undefined' && module.exports) module.exports = NCP;
       printPenNote: '물림 확인란의 □ 에 인쇄 후 펜으로 체크하세요.'
     },
     en: {
-      subtitle: 'MCT tool min length · TOOL LIST · 1px toolpath preview',
+      subtitle: 'MCT tool min length · TOOL LIST · 3D solid machining simulator',
       piReady: 'Pi SDK ready', piBrowser: 'Browser mode',
       piSignIn: 'Pi Sign In', piSigningIn: 'Pi signing in…', piSignInTitle: 'Sign in with your Pi account in Pi Browser',
       piSignedIn: 'Pi signed in', piSignInDone: 'Signed in as {name}',
       piSignInFail: 'Pi sign-in unavailable — open this app in Pi Browser', piAlreadySignedIn: 'Already signed in to Pi',
+      simTitle: '3D Solid Machining Simulator', badge3d: 'WebGL', badge2d: '2D engine',
+      tglStock: 'Stock (3D)', tglTool: 'Tool', tglPath: 'Path (1px)', tglG00: 'G00',
+      btnPlay: 'Play', btnPause: 'Pause', btnRestart: 'Restart', hudProgress: 'Progress',
+      emptyCanvas: 'Load NC files or press Load Sample',
+      emptyCanvasSub: 'G00 rapid is sky-blue, G01~G03 cutting is red — 1px lines',
+      emptyCanvasSub3d: 'G01~G03 cutting carves the 3D stock in real time',
       dropTitle: 'Drag & drop NC files here or',
       dropSub: '.nc · .tap · .cnc · .txt · .gcode · .min — UTF-8 / EUC-KR(CP949) auto-detect · multiple files',
       btnPick: 'Choose NC Files', btnSample: 'Load Sample', btnClear: 'Clear All',
       filesTitle: 'Work Files', fileCount: '{n} files', offsetNone: 'No offset',
       linesUnit: '{n} lines', viaH: 'via H', noTool: 'No tool', remove: 'Remove',
-      canvasTitle: 'Toolpath Preview', btnResetView: 'Reset',
+      canvasTitle: '3D Solid Machining Simulator', btnResetView: 'Reset',
       chkRapid: 'G00 Rapid', chkCut: 'G01~G03 Cutting', toolFilter: 'Tool filter', allTools: 'All tools',
       zoomIn: 'Zoom in', zoomOut: 'Zoom out',
       statLines: 'Lines', statCut: 'Cutting', statRapid: 'Rapid', statTime: 'Est. Time', statTools: 'Tools',
-      emptyCanvas: 'Load NC files or press Load Sample',
-      emptyCanvasSub: 'G00 rapid is sky-blue, G01~G03 cutting is red — 1px lines',
       stockTopLabel: 'Stock Top Z (mm):', stockTopPhAuto: 'auto',
       stockTopTitle: 'Blank = auto — highest Z of cutting blocks with XY motion',
       stockTopNoteAuto: 'Stock Top Z: {v} mm (auto · highest XY cut Z)',
@@ -1295,11 +1408,11 @@ if (typeof module !== 'undefined' && module.exports) module.exports = NCP;
       btnPrint: 'Print A4', btnCsv: 'Save CSV',
       thT: 'T No.', thTool: 'Tool (Ø / R)', thZmax: 'Z Max', thZmin: 'Z Min',
       thDepth: 'Cut Depth', thMinlen: 'Min. Length', thMinlenSub: '(mm +)', thCheck: 'Stick-out',
-      note1: '※ Min. Length = (total cut depth + 5 mm allowance) rounded up once to 5 mm steps — same formula as NC Ally (e.g. 4.5 → 10 mm, 16.0 → 25 mm). Same T across files takes the longest value.',
-      note2: '※ Z Max uses only cutting blocks (G01~G03) with XY motion — G00 rapid retracts and pure vertical air G01 plunges (e.g. Z10.43) are ignored. Z Min is the lowest cutting Z.',
+      note1: '※ Min. Length = (total cut depth + 5 mm allowance) rounded up once to 5 mm steps — same formula as NC Ally (e.g., 4.5 → 10 mm, 16.0 → 25 mm). Same T across files takes the longest value.',
+      note2: '※ Z Max uses only cutting blocks (G01~G03) with XY motion — G00 rapid retracts and pure vertical air G01 plunges (e.g., Z10.43) are ignored. Z Min is the lowest cutting Z.',
       note3: '※ Click the Stick-out box to toggle □ → ☑ (included in print & CSV).',
       minlenFmt: '{v} mm+', emptyTable: 'Load NC files to see the tool list here.',
-      sampleLoaded: 'Loaded 3 sample NC files (G54 rough · G55 semi · G56 finish)',
+      sampleLoaded: 'Loaded 3 sample NC files — 3D mold simulation (G54 rough · G55 semi · G56 ball finish)',
       sampleAlready: 'Sample files are already loaded',
       cleared: 'Cleared all files',
       skipped: 'Skipped {n} non-text NC item(s)',
@@ -1310,6 +1423,8 @@ if (typeof module !== 'undefined' && module.exports) module.exports = NCP;
       printPenNote: 'Tick the □ Stick-out box with a pen after printing.'
     }
   };
+
+  let seekDragging = false;
 
   const state = {
     lang: 'ko',
@@ -1372,20 +1487,24 @@ if (typeof module !== 'undefined' && module.exports) module.exports = NCP;
     dropzone: $('#dropzone'), btnPick: $('#btnPick'), btnSample: $('#btnSample'), btnClear: $('#btnClear'),
     fileInput: $('#fileInput'), fileArea: $('#fileArea'), fileCount: $('#fileCount'), fileGroups: $('#fileGroups'),
     btnTop: $('#btnTop'), btnFront: $('#btnFront'), btnIso: $('#btnIso'), btnResetView: $('#btnResetView'),
-    chkRapid: $('#chkRapid'), chkCut: $('#chkCut'), toolFilter: $('#toolFilter'),
-    btnZoomIn: $('#btnZoomIn'), btnZoomOut: $('#btnZoomOut'),
-    canvas: $('#toolpath'), canvasWrap: $('#canvasWrap'), canvasEmpty: $('#canvasEmpty'), viewReadout: $('#viewReadout'),
+    chkStock: $('#chkStock'), chkTool: $('#chkTool'), chkPath: $('#chkPath'), chkG00: $('#chkG00'),
+    toolFilter: $('#toolFilter'), btnZoomIn: $('#btnZoomIn'), btnZoomOut: $('#btnZoomOut'),
+    simCanvas: $('#simCanvas'), viewportWrap: $('#viewportWrap'), simEmpty: $('#simEmpty'),
+    simGizmo: $('#simGizmo'), simBadge: $('#simBadge'), viewReadout: $('#viewReadout'),
+    hudToolNo: $('#hudToolNo'), hudToolName: $('#hudToolName'), hudX: $('#hudX'), hudY: $('#hudY'), hudZ: $('#hudZ'),
+    hudF: $('#hudF'), hudMode: $('#hudMode'), hudProg: $('#hudProg'),
+    btnPlay: $('#btnPlay'), btnPlayLabel: $('#btnPlayLabel'), btnRestart: $('#btnRestart'), seek: $('#seek'),
     statLines: $('#statLines'), statCut: $('#statCut'), statRapid: $('#statRapid'), statTime: $('#statTime'), statTools: $('#statTools'),
     stockTopInput: $('#stockTopInput'), stockNote: $('#stockNote'), btnPrint: $('#btnPrint'), btnCsv: $('#btnCsv'),
     toolBody: $('#toolBody'), printSheet: $('#printSheet')
   };
 
-  /* ── toast (small inline status pill under the topbar) ── */
+  /* ── toast (small inline status pill) ── */
   let toastEl = null;
   function toast(msg) {
     if (!toastEl) {
       toastEl = document.createElement('div');
-      toastEl.style.cssText = 'position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:80;background:#123a4c;color:#d7f6ff;border:1px solid #2a6b85;border-radius:10px;padding:8px 14px;font-size:12.5px;font-weight:700;box-shadow:0 8px 24px rgba(0,0,0,.4);max-width:88vw;text-align:center;transition:opacity .25s;';
+      toastEl.style.cssText = 'position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:80;background:#123a4c;color:#d7f6ff;border:1px solid #2a6b85;border-radius:10px;padding:8px 14px;font-size:12.5px;font-weight:700;box-shadow:0 8px 24px rgba(0,0,0,.4);max-width:88vw;text-align:center;transition:opacity .25s;pointer-events:none;';
       document.body.appendChild(toastEl);
     }
     toastEl.textContent = msg;
@@ -1399,8 +1518,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = NCP;
      2) Pi.authenticate(["username"], onIncompletePaymentFound) → use ONLY accessToken
      3) POST accessToken to App Studio /pi/auth/v1/login → sessionToken (memory only)
         + user identity (uid / username) from the App Studio response ONLY.
-     Feature-detected: outside Pi Browser nothing runs and the NC analyzer
-     works exactly the same.                                                */
+     Feature-detected: outside Pi Browser nothing runs and the analyzer works the same. */
   const PI_AUTH_LOGIN_URL = 'https://backend.appstudio-u7cm9zhmha0ruwv8.piappengine.com/pi/auth/v1/login';
   // Real Pi Browser / Pi Desktop users need time to read the permission sheet and tap 허용 (Allow).
   // 3 minutes: never abort while the user is still deciding on Pi.authenticate.
@@ -1414,7 +1532,6 @@ if (typeof module !== 'undefined' && module.exports) module.exports = NCP;
   let lastPiError = '';      // last sign-in failure reason (shown in toast, exposed on NCAllyPi.lastError)
 
   function onIncompletePaymentFound(payment) {
-    // Payments are optional in this analyzer; do not block sign-in.
     return null;
   }
 
@@ -1447,7 +1564,6 @@ if (typeof module !== 'undefined' && module.exports) module.exports = NCP;
         if (typeof window.Pi === 'undefined' || !window.Pi || typeof window.Pi.init !== 'function') {
           return false;
         }
-        // Await init fully before authenticate is ever called.
         await window.Pi.init({ version: '2.0' });
         piReady = true;
         window.NCAllyPi.detected = true;
@@ -1560,13 +1676,14 @@ if (typeof module !== 'undefined' && module.exports) module.exports = NCP;
     state.lang = (lang === 'en') ? 'en' : 'ko';
     try { localStorage.setItem('ncal.web.lang', state.lang); } catch (e) {}
     applyI18n();
-    renderAll();
+    renderAll({ rebuild: false });
+    updatePlayBtn();
+    SIM.redraw();
   }
 
   /* ── decoding (UTF-8 first, then EUC-KR/CP949) ── */
   function decodeBuffer(buf) {
     const bytes = new Uint8Array(buf);
-    // UTF-8 BOM
     if (bytes.length >= 3 && bytes[0] === 0xEF && bytes[1] === 0xBB && bytes[2] === 0xBF) {
       try { return new TextDecoder('utf-8').decode(bytes.subarray(3)); } catch (e) {}
     }
@@ -1588,6 +1705,11 @@ if (typeof module !== 'undefined' && module.exports) module.exports = NCP;
   const MAX_BYTES = 40 * 1024 * 1024;
   async function readAndAddFiles(fileList) {
     const arr = Array.from(fileList || []);
+    // First real upload replaces the auto-loaded demo sample so the user's own part fills the scene.
+    if (state.files.length && state.files.every(f => f.isSample)) {
+      state.files = [];
+      state.checks = {};
+    }
     let skipped = 0, added = 0;
     for (const f of arr) {
       if (!f) continue;
@@ -1597,19 +1719,20 @@ if (typeof module !== 'undefined' && module.exports) module.exports = NCP;
         const bytes = new Uint8Array(buf);
         if (looksBinary(bytes)) { skipped++; continue; }
         const text = decodeBuffer(buf);
-        addEntry({ name: f.name, size: f.size, text: text });
+        addEntry({ name: f.name, size: f.size, text: text, isSample: false });
         added++;
       } catch (e) {
         toast(tx('readErr', { name: f.name }));
       }
     }
     if (skipped) toast(tx('skipped', { n: skipped }));
-    if (added) renderAll();
+    if (added) { renderAll({ rebuild: true, play: true, restart: true }); }
     return added;
   }
   function addEntry(entry) {
     const analyzed = NCP.analyzeText(entry.name, entry.text, entry.size || 0);
     analyzed.id = state.nextId++;
+    analyzed.isSample = !!entry.isSample;
     const idx = state.files.findIndex(f => f.name === entry.name);
     if (idx >= 0) { analyzed.id = state.files[idx].id; state.files[idx] = analyzed; }
     else state.files.push(analyzed);
@@ -1617,7 +1740,10 @@ if (typeof module !== 'undefined' && module.exports) module.exports = NCP;
   }
   function removeFile(id) {
     const i = state.files.findIndex(f => f.id === id);
-    if (i >= 0) { state.files.splice(i, 1); renderAll(); }
+    if (i >= 0) {
+      state.files.splice(i, 1);
+      renderAll({ rebuild: true, play: state.files.length > 0, restart: true });
+    }
   }
   function clearAll() {
     if (!state.files.length) return;
@@ -1625,21 +1751,23 @@ if (typeof module !== 'undefined' && module.exports) module.exports = NCP;
     state.checks = {};
     state.stockManual = null;
     els.stockTopInput.value = '';
-    renderAll();
+    renderAll({ rebuild: true, play: false });
     toast(tx('cleared'));
   }
-  function loadSample() {
+  function loadSample(opts) {
+    opts = opts || {};
     const samples = NCP.buildSampleFiles();
     const existing = new Set(state.files.map(f => f.name));
     let added = 0;
     for (const s of samples) {
       if (existing.has(s.name)) continue;
-      addEntry({ name: s.name, size: s.text.length, text: s.text });
+      addEntry({ name: s.name, size: s.text.length, text: s.text, isSample: true });
       added++;
     }
-    if (!added) { toast(tx('sampleAlready')); return; }
-    renderAll();
-    toast(tx('sampleLoaded'));
+    if (!added) { if (!opts.silent) toast(tx('sampleAlready')); return false; }
+    renderAll({ rebuild: true, play: true, restart: true });
+    if (!opts.silent) toast(tx('sampleLoaded'));
+    return true;
   }
 
   /* ── render: file groups ── */
@@ -1714,7 +1842,6 @@ if (typeof module !== 'undefined' && module.exports) module.exports = NCP;
       }
       els.toolBody.innerHTML = html;
     }
-    // stock note + placeholder
     if (tl.zTop !== null) {
       els.stockNote.textContent = tl.zTopManual
         ? tx('stockTopNoteManual', { v: f2(tl.zTop) })
@@ -1731,7 +1858,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = NCP;
   /* ── render: tool filter select ── */
   function renderToolFilter(rows) {
     const sel = els.toolFilter;
-    const prev = view.tool;
+    const prev = SIM.getToolFilter();
     let html = '<option value="all">' + esc(tx('allTools')) + '</option>';
     for (const r of rows) {
       if (r.toolNo === null) continue;
@@ -1742,7 +1869,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = NCP;
     sel.innerHTML = html;
     const exists = prev !== 'all' && rows.some(r => String(r.toolNo) === String(prev));
     sel.value = exists ? String(prev) : 'all';
-    view.tool = exists ? prev : 'all';
+    SIM.setToolFilter(exists ? prev : 'all');
   }
 
   /* ── render: stats ── */
@@ -1762,289 +1889,1222 @@ if (typeof module !== 'undefined' && module.exports) module.exports = NCP;
     els.statTools.textContent = String(toolCount);
   }
 
-  function renderAll() {
+  function renderAll(opts) {
+    opts = opts || {};
     renderFileGroups();
     renderToolList();
-    rebuildViewItems();
     renderStats();
-    requestDraw();
+    if (opts.rebuild !== false) {
+      const raw = [];
+      for (const f of state.files) {
+        for (const b of f.trace.blocks) {
+          raw.push({
+            pts: b.pts, cut: b.cut, mot: b.mot, feed: b.feed, length: b.length,
+            tool: (b.tool !== null && b.tool !== undefined) ? b.tool : f.toolNo
+          });
+        }
+      }
+      const tools = (state.toolList && state.toolList.rows) ? state.toolList.rows.map(r => ({
+        no: r.toolNo, name: r.name, dia: r.dia, r: r.r
+      })) : [];
+      const zTop = (state.toolList && state.toolList.zTop !== null) ? state.toolList.zTop : null;
+      SIM.setData(raw, tools, zTop, { play: opts.play === true, restart: opts.restart !== false });
+    }
+    updateSimEmpty();
+    buildPrintSheet();
+    SIM.redraw();
   }
 
-  /* ═══════════════ Toolpath canvas view ═══════════════ */
-  const DEG = Math.PI / 180;
-  const VIEW_PRESETS = {
-    top: { az: 0, el: 90 },
-    front: { az: 0, el: 0 },
-    iso: { az: 45, el: 35.264 }
-  };
-  const view = {
-    preset: 'iso',
-    az: VIEW_PRESETS.iso.az * DEG,
-    el: VIEW_PRESETS.iso.el * DEG,
-    zoom: 1,
-    showRapid: true,
-    showCut: true,
-    tool: 'all',
-    items: [],          // {pts, cut, tool}
-    box: null           // fit box {cx, cy, cz, minX.., ...}
-  };
-  let rafPending = false;
-  function requestDraw() {
-    if (rafPending) return;
-    rafPending = true;
-    requestAnimationFrame(() => { rafPending = false; draw(); });
+  function updateSimEmpty() {
+    const empty = !state.files.length;
+    if (els.simEmpty) els.simEmpty.classList.toggle('hidden', !empty);
   }
 
-  function rebuildViewItems() {
-    const items = [];
-    let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
-    for (const f of state.files) {
-      const fallbackTool = (f.toolNo !== null && f.toolNo !== undefined) ? f.toolNo : null;
-      for (const b of f.trace.blocks) {
-        const pts = b.pts;
-        for (let i = 0; i < pts.length; i += 3) {
-          const x = pts[i], y = pts[i + 1];
+  /* ═══════════════════════════════════════════════════════════════════
+     3D Solid Machining Simulator (pure WebGL 1.0 · zero external libs)
+     ─ 2.5D heightfield stock mesh, real-time carving by the active tool
+     ─ animated 3D endmill + holder, cutting glow, 1px toolpath overlay
+     ─ Canvas2D software fallback if WebGL is unavailable
+     ═══════════════════════════════════════════════════════════════════ */
+  const SIM = (function () {
+    const DEG = Math.PI / 180;
+    const LOOP_SECONDS = 26;
+    const FOV = 30 * DEG;
+    const VIEW_PRESETS = { top: { az: 0, el: 89 }, front: { az: 0, el: 0 }, iso: { az: 45, el: 35.264 } };
+
+    let canvas = els.simCanvas;
+    let gizmo = els.simGizmo;
+    let gctx = gizmo ? gizmo.getContext('2d') : null;
+    let gl = null, ctx2d = null, webgl = false;
+    let W = 1, H = 1, DPR = 1;
+
+    const cam = { preset: 'iso', az: VIEW_PRESETS.iso.az * DEG, el: VIEW_PRESETS.iso.el * DEG, zoom: 1 };
+    const toggles = { stock: true, tool: true, path: true, g00: true };
+    const play = { playing: false, speed: 1, t: 0 };
+    const LOOP = true;
+
+    let scene = null;
+    let grid = null;
+    let toolSpecs = { def: { Rt: 4, Rc: 0, dia: 8, name: '', no: null, tint: 0 } };
+    const toolGeoCache = {};
+    let R = {};          // GL resources / programs
+    let needRender = false, rafId = 0, lastTs = 0, spin = 0;
+    let toolFilter = 'all';
+    let hudCache = {};
+
+    /* ── small mat4 helpers (column-major Float32Array) ── */
+    function m4Persp(fovy, aspect, near, far) {
+      const f = 1 / Math.tan(fovy / 2), nf = 1 / (near - far);
+      return new Float32Array([f / aspect, 0, 0, 0, 0, f, 0, 0, 0, 0, (far + near) * nf, -1, 0, 0, 2 * far * near * nf, 0]);
+    }
+    function m4LookAt(eye, tgt, up) {
+      let zx = eye[0] - tgt[0], zy = eye[1] - tgt[1], zz = eye[2] - tgt[2];
+      let l = Math.hypot(zx, zy, zz) || 1; zx /= l; zy /= l; zz /= l;
+      let xx = up[1] * zz - up[2] * zy, xy = up[2] * zx - up[0] * zz, xz = up[0] * zy - up[1] * zx;
+      l = Math.hypot(xx, xy, xz) || 1; xx /= l; xy /= l; xz /= l;
+      const yx = zy * xz - zz * xy, yy = zz * xx - zx * xz, yz = zx * xy - zy * xx;
+      return new Float32Array([
+        xx, yx, zx, 0,
+        xy, yy, zy, 0,
+        xz, yz, zz, 0,
+        -(xx * eye[0] + xy * eye[1] + xz * eye[2]),
+        -(yx * eye[0] + yy * eye[1] + yz * eye[2]),
+        -(zx * eye[0] + zy * eye[1] + zz * eye[2]), 1
+      ]);
+    }
+    function m4Mul(a, b) {
+      const o = new Float32Array(16);
+      for (let c = 0; c < 4; c++) for (let r = 0; r < 4; r++) {
+        let s = 0; for (let k = 0; k < 4; k++) s += a[k * 4 + r] * b[c * 4 + k];
+        o[c * 4 + r] = s;
+      }
+      return o;
+    }
+    function m4Translate(x, y, z) { return new Float32Array([1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, x, y, z, 1]); }
+    function m4Scale(s) { return new Float32Array([s, 0, 0, 0, 0, s, 0, 0, 0, 0, s, 0, 0, 0, 0, 1]); }
+    function m4RotZ(a) { const c = Math.cos(a), s = Math.sin(a); return new Float32Array([c, s, 0, 0, -s, c, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1]); }
+
+    function getCamera() {
+      const cz = grid ? (grid.zTop + grid.zBottom) / 2 : 0;
+      const target = [0, 0, cz + (grid ? (grid.zTop - grid.zBottom) * 0.04 : 0)];
+      const ce = Math.cos(cam.el), se = Math.sin(cam.el);
+      const dir = [Math.sin(cam.az) * ce, -Math.cos(cam.az) * ce, se];
+      const fit = grid ? grid.fitDist : 200;
+      const dist = fit / cam.zoom;
+      const eye = [target[0] + dir[0] * dist, target[1] + dir[1] * dist, target[2] + dir[2] * dist];
+      const view = m4LookAt(eye, target, [0, 0, 1]);
+      const proj = m4Persp(FOV, W / Math.max(1, H), Math.max(1, dist * 0.04), dist * 14 + 800);
+      return { eye, target, dir, dist, view, proj, vp: m4Mul(proj, view) };
+    }
+
+    /* ── tool spec parsing ── */
+    function parseToolSpec(row) {
+      const no = (row.no !== null && row.no !== undefined) ? row.no : null;
+      const name = String(row.name || '').trim();
+      let dia = Number(row.dia);
+      if (!(dia > 0)) {
+        const m = /^[A-Z]*?(\d+(?:\.\d+)?)/.exec(name.toUpperCase());
+        dia = m ? Number(m[1]) : 8;
+      }
+      let rc = (row.r !== '' && row.r !== null && row.r !== undefined) ? Number(row.r) : NaN;
+      if (!(rc >= 0)) rc = /^B/i.test(name) ? dia / 2 : 0;
+      dia = Math.max(1, Math.min(80, dia));
+      rc = Math.max(0, Math.min(dia / 2, rc));
+      const tint = (no !== null) ? ((((no * 0.37) % 1) * 2 - 1) * 0.8) : 0;
+      return { Rt: dia / 2, Rc: rc, dia, name, no, tint };
+    }
+
+    /* ── geometry: lathe (tool & holder) ── */
+    function buildLathe(profile, segs) {
+      const rings = profile.length;
+      const vcount = rings * (segs + 1);
+      const pos = new Float32Array(vcount * 3), nrm = new Float32Array(vcount * 3), info = new Float32Array(vcount * 2);
+      for (let j = 0; j < rings; j++) {
+        const p = profile[j];
+        for (let i = 0; i <= segs; i++) {
+          const th = (i / segs) * Math.PI * 2, c = Math.cos(th), s = Math.sin(th);
+          const k = j * (segs + 1) + i;
+          pos[k * 3] = p.r * c; pos[k * 3 + 1] = p.r * s; pos[k * 3 + 2] = p.z;
+          nrm[k * 3] = p.nr * c; nrm[k * 3 + 1] = p.nr * s; nrm[k * 3 + 2] = p.nz;
+          info[k * 2] = p.mat; info[k * 2 + 1] = th;
+        }
+      }
+      const idx = [];
+      for (let j = 0; j < rings - 1; j++) for (let i = 0; i < segs; i++) {
+        const a = j * (segs + 1) + i, b = a + 1, c = a + segs + 1, d = c + 1;
+        idx.push(a, c, b, b, c, d);
+      }
+      return { pos, nrm, info, idx: new Uint16Array(idx), count: idx.length };
+    }
+    function toolProfile(spec) {
+      const Rt = spec.Rt, Rc = spec.Rc, flatR = Math.max(0, Rt - Rc);
+      const fluteLen = Math.max(12, Rt * 1.6 + 8);
+      const hr1 = Math.max(Rt * 1.25, 4.8), hr2 = hr1 * 1.38;
+      const P = [];
+      const push = (r, z, nr, nz, mat) => P.push({ r: r, z: z, nr: nr, nz: nz, mat: mat });
+      // bottom cap
+      push(0.001, 0, 0, -1, 0); push(flatR > 0.001 ? flatR : 0.001, 0, 0, -1, 0);
+      // torus corner (bull-nose) / ball
+      if (Rc > 0) {
+        const M = 6;
+        for (let k = 0; k <= M; k++) {
+          const ph = (k / M) * Math.PI / 2;
+          push(Math.max(0.001, flatR + Rc * Math.sin(ph)), Rc - Rc * Math.cos(ph), Math.sin(ph), -Math.cos(ph), 0);
+        }
+      } else { push(Rt, 0, 1, 0, 0); }
+      // flute cylinder
+      push(Rt, fluteLen * 0.55, 1, 0, 0);
+      push(Rt, fluteLen, 1, 0, 0);
+      // neck cone + shank
+      const nrR = Math.max(0.4, Rt * 0.55);
+      const cz = 4, cdr = Rt - nrR;
+      const cLen = Math.hypot(cdr, cz) || 1;
+      // neck cone (wide bottom → narrow top): outward normal (dz, -dr) = (cz, cdr) / len
+      push(nrR, fluteLen + 4, cz / cLen, cdr / cLen, 0);
+      push(nrR, fluteLen + 6, 1, 0, 0);
+      // gold ring step & cylinder
+      push(hr1, fluteLen + 6, 0, -1, 2);
+      push(hr1, fluteLen + 9.5, 1, 0, 2);
+      // collet nut
+      push(hr1 * 1.12, fluteLen + 9.5, 0, -1, 3);
+      push(hr1 * 1.12, fluteLen + 19, 1, 0, 3);
+      // holder body
+      push(hr2, fluteLen + 19, 0, -1, 1);
+      push(hr2, fluteLen + 34, 1, 0, 1);
+      // top cap
+      push(0.001, fluteLen + 34, 0, 1, 1);
+      return { profile: P, top: fluteLen + 34 };
+    }
+    function buildTorus(segs, rings) {
+      const pos = [], nrm = [];
+      for (let j = 0; j <= rings; j++) {
+        const v = (j / rings) * Math.PI * 2;
+        for (let i = 0; i <= segs; i++) {
+          const u = (i / segs) * Math.PI * 2;
+          const rr = 1 + 0.13 * Math.cos(v), zz = 0.13 * Math.sin(v);
+          pos.push(rr * Math.cos(u), rr * Math.sin(u), zz);
+          nrm.push(Math.cos(v) * Math.cos(u), Math.cos(v) * Math.sin(u), Math.sin(v));
+        }
+      }
+      const idx = [];
+      for (let j = 0; j < rings; j++) for (let i = 0; i < segs; i++) {
+        const a = j * (segs + 1) + i, b = a + 1, c = a + segs + 1, d = c + 1;
+        idx.push(a, c, b, b, c, d);
+      }
+      return { pos: new Float32Array(pos), nrm: new Float32Array(nrm), idx: new Uint16Array(idx), count: idx.length };
+    }
+    function getToolGeo(spec) {
+      const key = spec.Rt.toFixed(2) + '_' + spec.Rc.toFixed(2);
+      if (toolGeoCache[key]) return toolGeoCache[key];
+      const tp = toolProfile(spec);
+      const geo = buildLathe(tp.profile, 28);
+      geo.top = tp.top;
+      geo.lathe = true;
+      if (webgl) {
+        geo.posBuf = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, geo.posBuf); gl.bufferData(gl.ARRAY_BUFFER, geo.pos, gl.STATIC_DRAW);
+        geo.nrmBuf = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, geo.nrmBuf); gl.bufferData(gl.ARRAY_BUFFER, geo.nrm, gl.STATIC_DRAW);
+        geo.infoBuf = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, geo.infoBuf); gl.bufferData(gl.ARRAY_BUFFER, geo.info, gl.STATIC_DRAW);
+        geo.idxBuf = gl.createBuffer(); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, geo.idxBuf); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, geo.idx, gl.STATIC_DRAW);
+      }
+      toolGeoCache[key] = geo;
+      return geo;
+    }
+
+    /* ── GLSL ── */
+    const VS_STOCK = `
+      attribute vec3 aPos; attribute vec3 aNrm; attribute vec2 aMeta;
+      uniform mat4 uMVP;
+      varying vec3 vPos; varying vec3 vNrm; varying vec2 vMeta;
+      void main(){ vPos = aPos; vNrm = aNrm; vMeta = aMeta; gl_Position = uMVP * vec4(aPos, 1.0); }`;
+    const FS_STOCK = `
+      precision highp float;
+      varying vec3 vPos; varying vec3 vNrm; varying vec2 vMeta;
+      uniform vec3 uCam; uniform float uZTop; uniform float uZMin; uniform float uMode;
+      vec3 depthColor(float t){
+        t = clamp(t, 0.0, 1.0);
+        vec3 c = mix(vec3(0.15,0.80,0.72), vec3(0.20,0.72,0.97), smoothstep(0.0,0.33,t));
+        c = mix(c, vec3(0.36,0.38,0.95), smoothstep(0.33,0.62,t));
+        c = mix(c, vec3(0.65,0.32,0.97), smoothstep(0.62,0.86,t));
+        c = mix(c, vec3(0.95,0.30,0.62), smoothstep(0.86,1.0,t));
+        return c;
+      }
+      void main(){
+        vec3 N = normalize(vNrm);
+        vec3 V = normalize(uCam - vPos);
+        vec3 L1 = normalize(vec3(0.45, -0.55, 0.72));
+        vec3 L2 = normalize(vec3(-0.72, 0.42, 0.36));
+        vec3 H1 = normalize(L1 + V);
+        float diff = 0.30 + 0.70 * max(dot(N, L1), 0.0) + 0.22 * max(dot(N, L2), 0.0);
+        float spec = pow(max(dot(N, H1), 0.0), 46.0);
+        float rim = pow(1.0 - max(dot(N, V), 0.0), 3.0);
+        float ao = vMeta.x;
+        vec3 base; float sp = spec;
+        if (uMode < 0.5) {
+          float d = uZTop - vPos.z;
+          float mach = smoothstep(0.004, 0.035, d);
+          float brush = 0.5 + 0.5 * sin(vPos.y * 6.5 + sin(vPos.x * 0.5) * 0.7);
+          vec3 alu = mix(vec3(0.44,0.49,0.57), vec3(0.70,0.75,0.83), brush * 0.55 + 0.30);
+          float t = d / max(0.001, (uZTop - uZMin));
+          vec3 cut = depthColor(t) * (0.92 + 0.16 * vMeta.y);
+          base = mix(alu, cut, mach);
+          sp *= mix(0.42, 1.0, mach);
+        } else {
+          float band = 0.5 + 0.5 * sin(vPos.z * 5.5);
+          base = mix(vec3(0.14,0.17,0.24), vec3(0.34,0.39,0.50), 0.35 + 0.45 * band);
+        }
+        vec3 col = base * diff * ao + vec3(1.0,0.97,0.92) * sp * 0.90 * ao;
+        float env = pow(max(dot(reflect(-V, N), normalize(vec3(0.40,-0.45,0.80))), 0.0), 9.0);
+        col += vec3(0.62,0.80,1.0) * env * 0.16 * ao;
+        col += vec3(0.34,0.55,0.90) * rim * 0.20;
+        gl_FragColor = vec4(col, 1.0);
+      }`;
+    const VS_FLOOR = `
+      attribute vec3 aPos; uniform mat4 uMVP; varying vec2 vXY;
+      void main(){ vXY = aPos.xy; gl_Position = uMVP * vec4(aPos, 1.0); }`;
+    const FS_FLOOR = `
+      precision highp float;
+      varying vec2 vXY; uniform vec2 uHalf;
+      float gridLine(vec2 p, float s, float wc){
+        vec2 q = abs(fract(p / s + 0.5) - 0.5) * s;
+        return 1.0 - smoothstep(0.0, wc, min(q.x, q.y));
+      }
+      void main(){
+        vec2 p = vXY; float r = length(p);
+        vec3 col = vec3(0.030, 0.052, 0.094);
+        col += vec3(0.020, 0.085, 0.105) * exp(-r * 0.011) * 1.1;
+        float fade = exp(-r * 0.0065);
+        float g1 = gridLine(p, 8.0, 0.10);
+        float g2 = gridLine(p, 40.0, 0.18);
+        col += (vec3(0.11,0.21,0.36) * g1 * 0.85 + vec3(0.18,0.31,0.50) * g2 * 0.95) * fade;
+        vec2 d = abs(p) - uHalf;
+        float sd = length(max(d, 0.0)) + min(max(d.x, d.y), 0.0);
+        float sh = 1.0 - smoothstep(-4.0, 26.0, sd);
+        col *= mix(1.0, 0.20, sh);
+        col += vec3(0.05,0.17,0.21) * exp(-max(sd, 0.0) / 12.0) * 0.45 * (1.0 - 0.6 * sh);
+        gl_FragColor = vec4(col, 1.0);
+      }`;
+    const VS_TOOL = `
+      attribute vec3 aPos; attribute vec3 aNrm; attribute vec2 aInfo;
+      uniform mat4 uMVP; uniform mat4 uModel;
+      varying vec3 vPos; varying vec3 vNrm; varying vec3 vLocal; varying float vMat; varying float vAng;
+      void main(){
+        vec4 wp = uModel * vec4(aPos, 1.0);
+        vPos = wp.xyz; vLocal = aPos;
+        vNrm = mat3(uModel) * aNrm;
+        vMat = aInfo.x; vAng = aInfo.y;
+        gl_Position = uMVP * wp;
+      }`;
+    const FS_TOOL = `
+      precision highp float;
+      varying vec3 vPos; varying vec3 vNrm; varying vec3 vLocal; varying float vMat; varying float vAng;
+      uniform vec3 uCam;
+      void main(){
+        vec3 N = normalize(vNrm); vec3 V = normalize(uCam - vPos);
+        vec3 L1 = normalize(vec3(0.45,-0.55,0.72)); vec3 L2 = normalize(vec3(-0.72,0.42,0.36));
+        vec3 H1 = normalize(L1 + V);
+        float diff = 0.32 + 0.70 * max(dot(N,L1), 0.0) + 0.22 * max(dot(N,L2), 0.0);
+        float stripe = sin(vAng * 4.0 + vLocal.z * 1.15);
+        vec3 base; float spPow; float spAmt; vec3 spCol = vec3(1.0,0.98,0.94);
+        if (vMat < 0.5) {
+          base = mix(vec3(0.22,0.27,0.38), vec3(0.82,0.88,0.95), smoothstep(-0.45,0.45,stripe));
+          spPow = 70.0; spAmt = 1.25;
+        } else if (vMat < 1.5) {
+          float band = 0.5 + 0.5 * sin(vLocal.z * 2.4);
+          base = mix(vec3(0.13,0.15,0.22), vec3(0.36,0.41,0.58), 0.35 + 0.4 * band);
+          spPow = 26.0; spAmt = 0.85; spCol = vec3(0.82,0.74,1.15);
+        } else if (vMat < 2.5) {
+          base = vec3(0.88,0.62,0.20);
+          spPow = 34.0; spAmt = 1.0; spCol = vec3(1.0,0.88,0.6);
+        } else {
+          base = mix(vec3(0.17,0.19,0.26), vec3(0.40,0.44,0.55), 0.5 + 0.5 * sin(vLocal.z * 6.0));
+          spPow = 22.0; spAmt = 0.6;
+        }
+        float spec = pow(max(dot(N,H1), 0.0), spPow);
+        vec3 col = base * diff + spCol * spec * spAmt;
+        float rim = pow(1.0 - max(dot(N,V), 0.0), 3.0);
+        col += vec3(0.4,0.55,0.85) * rim * 0.25;
+        gl_FragColor = vec4(col, 1.0);
+      }`;
+    const VS_GLOW = `
+      attribute vec3 aPos; attribute vec3 aNrm;
+      uniform mat4 uMVP; uniform mat4 uModel;
+      varying vec3 vPos; varying vec3 vNrm;
+      void main(){ vec4 wp = uModel * vec4(aPos, 1.0); vPos = wp.xyz; vNrm = mat3(uModel) * aNrm; gl_Position = uMVP * wp; }`;
+    const FS_GLOW = `
+      precision highp float;
+      varying vec3 vPos; varying vec3 vNrm;
+      uniform vec3 uCam; uniform vec3 uColor; uniform float uTime;
+      void main(){
+        vec3 N = normalize(vNrm); vec3 V = normalize(uCam - vPos);
+        float rim = pow(1.0 - abs(dot(N, V)), 1.3);
+        float pulse = 0.70 + 0.30 * sin(uTime * 11.0);
+        gl_FragColor = vec4(uColor * (0.30 + 0.95 * rim) * pulse, 1.0);
+      }`;
+    const VS_LINE = `
+      attribute vec3 aPos; attribute vec2 aExt;
+      uniform mat4 uMVP; uniform vec3 uCamPos; uniform float uLift;
+      varying float vOrder; varying float vTool;
+      void main(){
+        vec3 p = aPos + normalize(uCamPos - aPos) * uLift;
+        vOrder = aExt.x; vTool = aExt.y;
+        gl_Position = uMVP * vec4(p, 1.0);
+      }`;
+    const FS_LINE = `
+      precision highp float;
+      varying float vOrder; varying float vTool;
+      uniform float uCurOrder; uniform float uFilter; uniform vec3 uPast; uniform vec3 uFuture;
+      void main(){
+        if (uFilter >= -0.5 && abs(vTool - uFilter) > 0.05) discard;
+        float past = step(vOrder + 0.5, uCurOrder);
+        gl_FragColor = vec4(mix(uFuture, uPast, past), mix(0.09, 0.55, past));
+      }`;
+
+    function compile(vsSrc, fsSrc, attribs, uniforms) {
+      const mk = (type, src) => {
+        const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s);
+        if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) console.warn('shader', gl.getShaderInfoLog(s));
+        return s;
+      };
+      const p = gl.createProgram();
+      gl.attachShader(p, mk(gl.VERTEX_SHADER, vsSrc));
+      gl.attachShader(p, mk(gl.FRAGMENT_SHADER, fsSrc));
+      gl.linkProgram(p);
+      if (!gl.getProgramParameter(p, gl.LINK_STATUS)) console.warn('link', gl.getProgramInfoLog(p));
+      const o = { p: p, a: {}, u: {} };
+      for (const a of attribs) o.a[a] = gl.getAttribLocation(p, a);
+      for (const u of uniforms) o.u[u] = gl.getUniformLocation(p, u);
+      return o;
+    }
+
+    function initGL() {
+      let ctx = null;
+      try {
+        ctx = canvas.getContext('webgl', { antialias: true, alpha: false, preserveDrawingBuffer: true, depth: true })
+          || canvas.getContext('experimental-webgl', { antialias: true, alpha: false, preserveDrawingBuffer: true });
+      } catch (e) { ctx = null; }
+      if (!ctx) {
+        // Canvas2D software fallback — replace canvas so 2d context is guaranteed
+        try {
+          const c2 = canvas.cloneNode(false);
+          canvas.parentNode.replaceChild(c2, canvas);
+          canvas = c2; els.simCanvas = c2;
+          ctx2d = c2.getContext('2d');
+        } catch (e) { ctx2d = null; }
+        webgl = false;
+        if (els.simBadge) els.simBadge.textContent = tx('badge2d');
+        return;
+      }
+      gl = ctx; webgl = true;
+      if (els.simBadge) els.simBadge.textContent = tx('badge3d');
+      R.stock = compile(VS_STOCK, FS_STOCK, ['aPos', 'aNrm', 'aMeta'], ['uMVP', 'uCam', 'uZTop', 'uZMin', 'uMode']);
+      R.floor = compile(VS_FLOOR, FS_FLOOR, ['aPos'], ['uMVP', 'uHalf']);
+      R.tool = compile(VS_TOOL, FS_TOOL, ['aPos', 'aNrm', 'aInfo'], ['uMVP', 'uModel', 'uCam']);
+      R.glow = compile(VS_GLOW, FS_GLOW, ['aPos', 'aNrm'], ['uMVP', 'uModel', 'uCam', 'uColor', 'uTime']);
+      R.line = compile(VS_LINE, FS_LINE, ['aPos', 'aExt'], ['uMVP', 'uCamPos', 'uLift', 'uCurOrder', 'uFilter', 'uPast', 'uFuture']);
+      // floor quad
+      R.floorBuf = gl.createBuffer();
+      // torus
+      const tor = buildTorus(28, 10);
+      R.torus = tor;
+      R.torusPos = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, R.torusPos); gl.bufferData(gl.ARRAY_BUFFER, tor.pos, gl.STATIC_DRAW);
+      R.torusNrm = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, R.torusNrm); gl.bufferData(gl.ARRAY_BUFFER, tor.nrm, gl.STATIC_DRAW);
+      R.torusIdx = gl.createBuffer(); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, R.torusIdx); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, tor.idx, gl.STATIC_DRAW);
+      R.stockPos = gl.createBuffer();
+      R.stockNrm = gl.createBuffer();
+      R.stockMeta = gl.createBuffer();
+      R.stockIdx = gl.createBuffer();
+      R.sidePos = gl.createBuffer();
+      R.sideNrm = gl.createBuffer();
+      R.sideMeta = gl.createBuffer();
+      R.rapidBuf = gl.createBuffer();
+      R.cutBuf = gl.createBuffer();
+    }
+
+    function resize() {
+      DPR = Math.min(window.devicePixelRatio || 1, 2);
+      const cw = Math.max(1, canvas.clientWidth || wrapEl.clientWidth || 300);
+      const chh = Math.max(1, canvas.clientHeight || wrapEl.clientHeight || 200);
+      W = cw; H = chh;
+      const bw = Math.max(1, Math.round(cw * DPR)), bh = Math.max(1, Math.round(chh * DPR));
+      if (canvas.width !== bw || canvas.height !== bh) { canvas.width = bw; canvas.height = bh; }
+      if (gizmo) {
+        const gs = Math.round((gizmo.clientWidth || 54) * DPR);
+        if (gizmo.width !== gs) { gizmo.width = gs; gizmo.height = gs; }
+      }
+    }
+
+    /* ── heightfield helpers ── */
+    function fillHeight() { grid.h.fill(grid.zTop); grid.tm.fill(0); }
+    function stampDisk(cx, cy, cz, spec) {
+      const Rt = spec.Rt, Rc = spec.Rc, flatR = Math.max(0, Rt - Rc);
+      const g = grid, nx = g.nx, ny = g.ny, dx = g.dx, dy = g.dy, h = g.h, tm = g.tm;
+      const ix0 = Math.max(0, Math.ceil((-g.halfW - cx - Rt) / dx + 0), 0);
+      const ix1 = Math.min(nx - 1, Math.floor((cx + Rt + g.halfW) / dx));
+      const iy0 = Math.max(0, Math.ceil((cy - Rt + g.halfH) / dy));
+      const iy1 = Math.min(ny - 1, Math.floor((cy + Rt + g.halfH) / dy));
+      if (ix1 < ix0 || iy1 < iy0) return;
+      const Rt2 = Rt * Rt, flat2 = flatR * flatR;
+      const tint = spec.tint * 0.5 + 0.5;
+      for (let iy = iy0; iy <= iy1; iy++) {
+        const gy = -g.halfH + iy * dy - cy;
+        const row = iy * nx;
+        for (let ix = ix0; ix <= ix1; ix++) {
+          const gx = -g.halfW + ix * dx - cx;
+          const r2 = gx * gx + gy * gy;
+          if (r2 > Rt2) continue;
+          let zs = cz;
+          if (Rc > 0 && r2 > flat2) {
+            const rr = Math.sqrt(r2) - flatR;
+            if (rr >= Rc) continue;
+            zs = cz + Rc - Math.sqrt(Math.max(0, Rc * Rc - rr * rr));
+          }
+          const i = row + ix;
+          if (zs < h[i]) { h[i] = zs; tm[i] = tint; }
+        }
+      }
+    }
+    function pointAtDist(b, d) {
+      const pts = b.pts, cum = b.cum, n = cum.length;
+      if (n === 1 || d <= 0) return [pts[0], pts[1], pts[2]];
+      if (d >= b.len) return [pts[pts.length - 3], pts[pts.length - 2], pts[pts.length - 1]];
+      let lo = 0, hi = n - 1;
+      while (lo < hi - 1) { const mid = (lo + hi) >> 1; if (cum[mid] <= d) lo = mid; else hi = mid; }
+      const l0 = cum[lo], l1 = cum[hi];
+      const t = l1 > l0 ? (d - l0) / (l1 - l0) : 0;
+      const a = lo * 3, c = hi * 3;
+      return [pts[a] + (pts[c] - pts[a]) * t, pts[a + 1] + (pts[c + 1] - pts[a + 1]) * t, pts[a + 2] + (pts[c + 2] - pts[a + 2]) * t];
+    }
+    function carveSegment(b, u0, u1) {
+      if (!b.cut || !b.spec) return;
+      const step = Math.min(1.1, Math.max(0.16, 0.42 * Math.min(grid.dx, grid.dy)));
+      if (b.len <= 1e-6) { const p = pointAtDist(b, 0); stampDisk(p[0], p[1], p[2], b.spec); return; }
+      let d = Math.max(0, u0 * b.len);
+      const d1 = Math.min(b.len, u1 * b.len);
+      if (d1 < d) return;
+      stampDiskFromDist(b, d);
+      while (d < d1) { d += step; const dd = Math.min(d, d1); stampDiskFromDist(b, dd); }
+    }
+    function stampDiskFromDist(b, d) {
+      const p = pointAtDist(b, d);
+      stampDisk(p[0], p[1], p[2], b.spec);
+    }
+    function carveTo(t) {
+      if (!scene || !grid) return;
+      const cum = scene.cum, blocks = scene.blocks, N = scene.N;
+      if (t < grid.appliedT - 1e-9) {
+        // restore nearest checkpoint ≤ target block
+        let bi = 0;
+        if (t > 0) {
+          let lo = 0, hi = N;
+          while (lo < hi - 1) { const mid = (lo + hi) >> 1; if (cum[mid] <= t) lo = mid; else hi = mid; }
+          bi = lo;
+        } else bi = 0;
+        let cpKey = -1;
+        grid.cpHour.forEach((v, k) => { if (k <= bi && k > cpKey) cpKey = k; });
+        if (cpKey >= 0 && cum[cpKey] < t + 1e-12) {
+          grid.h.set(grid.cpHour.get(cpKey).h); grid.tm.set(grid.cpHour.get(cpKey).tm);
+          grid.appBlock = cpKey; grid.appU = 0; grid.appliedT = cum[cpKey];
+        } else { fillHeight(); grid.appBlock = 0; grid.appU = 0; grid.appliedT = 0; }
+      }
+      while (grid.appBlock < N) {
+        const i = grid.appBlock, b = blocks[i];
+        const bStart = cum[i], bEnd = cum[i + 1];
+        if (bStart >= t - 1e-12) break;
+        if (grid.appU === 0 && i % scene.cpStride === 0 && !grid.cpHour.has(i)) {
+          grid.cpHour.set(i, { h: grid.h.slice(), tm: grid.tm.slice() });
+        }
+        const dur = Math.max(1e-9, bEnd - bStart);
+        const uT = Math.min(1, Math.max(0, (t - bStart) / dur));
+        if (uT > grid.appU) {
+          if (b.cut) carveSegment(b, grid.appU, uT);
+          grid.appU = uT;
+        }
+        if (grid.appU >= 1 - 1e-9) { grid.appBlock++; grid.appU = 0; grid.appliedT = cum[grid.appBlock]; }
+        else break;
+      }
+      grid.appliedT = t;
+    }
+    function blockIndexAt(t) {
+      if (!scene) return 0;
+      const cum = scene.cum, N = scene.N;
+      if (t <= 0) return 0;
+      if (t >= scene.total) return N - 1;
+      let lo = 0, hi = N;
+      while (lo < hi - 1) { const mid = (lo + hi) >> 1; if (cum[mid] <= t) lo = mid; else hi = mid; }
+      return lo;
+    }
+    function sampleAt(t) {
+      if (!scene || !scene.N) return null;
+      const i = blockIndexAt(t), b = scene.blocks[i];
+      const bStart = scene.cum[i], bEnd = scene.cum[i + 1];
+      const dur = Math.max(1e-9, bEnd - bStart);
+      const u = Math.min(1, Math.max(0, (t - bStart) / dur));
+      const p = pointAtDist(b, u * b.len);
+      const inside = Math.abs(p[0]) <= grid.halfW + 0.5 && Math.abs(p[1]) <= grid.halfH + 0.5;
+      const cutting = !!(b.cut && inside && p[2] < grid.zTop - 0.002);
+      return { i, u, pos: p, block: b, cutting, feed: b.cut ? b.feed : 15000, mot: b.cut ? b.mot : 0, order: (t >= scene.total - 1e-9) ? scene.N : i };
+    }
+
+    /* ── stock mesh ── */
+    function buildStockBuffers() {
+      const g = grid, nx = g.nx, ny = g.ny;
+      g.posArr = new Float32Array(nx * ny * 3);
+      g.nrmArr = new Float32Array(nx * ny * 3);
+      g.metaArr = new Float32Array(nx * ny * 2);
+      const idx = new Uint16Array((nx - 1) * (ny - 1) * 6);
+      let k = 0;
+      for (let iy = 0; iy < ny - 1; iy++) for (let ix = 0; ix < nx - 1; ix++) {
+        const a = iy * nx + ix, b = a + 1, c = a + nx, d = c + 1;
+        idx[k++] = a; idx[k++] = c; idx[k++] = b; idx[k++] = b; idx[k++] = c; idx[k++] = d;
+      }
+      g.idxCount = idx.length;
+      if (webgl) {
+        gl.bindBuffer(gl.ARRAY_BUFFER, R.stockPos); gl.bufferData(gl.ARRAY_BUFFER, g.posArr.byteLength, gl.DYNAMIC_DRAW);
+        gl.bindBuffer(gl.ARRAY_BUFFER, R.stockNrm); gl.bufferData(gl.ARRAY_BUFFER, g.nrmArr.byteLength, gl.DYNAMIC_DRAW);
+        gl.bindBuffer(gl.ARRAY_BUFFER, R.stockMeta); gl.bufferData(gl.ARRAY_BUFFER, g.metaArr.byteLength, gl.DYNAMIC_DRAW);
+        gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, R.stockIdx); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, idx, gl.STATIC_DRAW);
+      }
+    }
+    function updateStockMesh() {
+      const g = grid, nx = g.nx, ny = g.ny, dx = g.dx, dy = g.dy, h = g.h, tm = g.tm;
+      const pos = g.posArr, nrm = g.nrmArr, meta = g.metaArr;
+      const halfW = g.halfW, halfH = g.halfH;
+      const zRange = Math.max(0.001, g.zTop - g.zMinRef);
+      for (let iy = 0; iy < ny; iy++) {
+        const y = -halfH + iy * dy;
+        const row = iy * nx;
+        for (let ix = 0; ix < nx; ix++) {
+          const i = row + ix, hh = h[i];
+          pos[i * 3] = -halfW + ix * dx; pos[i * 3 + 1] = y; pos[i * 3 + 2] = hh;
+          const il = ix > 0 ? i - 1 : i, ir = ix < nx - 1 ? i + 1 : i;
+          const id = iy > 0 ? i - nx : i, iu = iy < ny - 1 ? i + nx : i;
+          const sx = (ix > 0 && ix < nx - 1) ? 2 * dx : dx;
+          const sy = (iy > 0 && iy < ny - 1) ? 2 * dy : dy;
+          const gx = -(h[ir] - h[il]) / sx, gy = -(h[iu] - h[id]) / sy;
+          const nl = Math.sqrt(gx * gx + gy * gy + 1);
+          nrm[i * 3] = gx / nl; nrm[i * 3 + 1] = gy / nl; nrm[i * 3 + 2] = 1 / nl;
+          const cav = (h[il] + h[ir] + h[id] + h[iu]) * 0.25 - hh;
+          let ao = 1 / (1 + Math.max(0, cav) * 0.55);
+          if (ao < 0.32) ao = 0.32;
+          const d01 = Math.min(1, Math.max(0, (g.zTop - hh) / zRange));
+          ao *= 1 - 0.16 * d01;
+          meta[i * 2] = ao;
+          meta[i * 2 + 1] = tm[i] * 2 - 1;
+        }
+      }
+      if (!webgl) return;
+      gl.bindBuffer(gl.ARRAY_BUFFER, R.stockPos); gl.bufferSubData(gl.ARRAY_BUFFER, 0, pos);
+      gl.bindBuffer(gl.ARRAY_BUFFER, R.stockNrm); gl.bufferSubData(gl.ARRAY_BUFFER, 0, nrm);
+      gl.bindBuffer(gl.ARRAY_BUFFER, R.stockMeta); gl.bufferSubData(gl.ARRAY_BUFFER, 0, meta);
+      // side walls
+      const g2 = grid, nxx = g2.nx, nyy = g2.ny, h2 = g2.h;
+      const sp = [], sn = [], sm = [];
+      const zB = g2.zBottom, zT = g2.zTop;
+      const quad = (ax, ay, bx, by, nxv, nyv) => {
+        // a-b bottom, b-a top (top z from height)
+        const az = h2[g2.sideTopIdx(ax, ay)], bz = h2[g2.sideTopIdx(bx, by)];
+        const V = [
+          [ax, ay, zB, 0], [bx, by, zB, 0], [bx, by, bz, 1], [ax, ay, az, 1]
+        ];
+        for (const t of [0, 1, 2, 0, 2, 3]) {
+          sp.push(V[t][0], V[t][1], V[t][2]); sn.push(nxv, nyv, 0); sm.push(V[t][3] ? 1.0 : 0.45, 0);
+        }
+      };
+      const hw = g2.halfW, hh2 = g2.halfH;
+      quad(-hw, -hh2, hw, -hh2, 0, -1);   // front
+      quad(hw, -hh2, hw, hh2, 1, 0);     // right
+      quad(hw, hh2, -hw, hh2, 0, 1);     // back
+      quad(-hw, hh2, -hw, -hh2, -1, 0);  // left
+      g2.sidePosArr = new Float32Array(sp); g2.sideNrmArr = new Float32Array(sn); g2.sideMetaArr = new Float32Array(sm);
+      gl.bindBuffer(gl.ARRAY_BUFFER, R.sidePos); gl.bufferData(gl.ARRAY_BUFFER, g2.sidePosArr, gl.DYNAMIC_DRAW);
+      gl.bindBuffer(gl.ARRAY_BUFFER, R.sideNrm); gl.bufferData(gl.ARRAY_BUFFER, g2.sideNrmArr, gl.DYNAMIC_DRAW);
+      gl.bindBuffer(gl.ARRAY_BUFFER, R.sideMeta); gl.bufferData(gl.ARRAY_BUFFER, g2.sideMetaArr, gl.DYNAMIC_DRAW);
+    }
+
+    /* ── scene build ── */
+    function buildLineBuffers(blocks) {
+      if (!webgl) return;
+      const MAXV = 500000;
+      const build = (wantCut) => {
+        let count = 0;
+        for (const b of blocks) if (!!b.cut === wantCut) count += Math.max(0, (b.pts.length / 3 - 1) * 2);
+        const n = Math.min(count, MAXV);
+        const arr = new Float32Array(n * 5);
+        let k = 0;
+        for (let bi = 0; bi < blocks.length && k < n; bi++) {
+          const b = blocks[bi];
+          if (!!b.cut !== wantCut) continue;
+          const pts = b.pts, np = pts.length / 3;
+          const toolVal = (b.tno !== null && b.tno !== undefined) ? Number(b.tno) : -1;
+          for (let p = 0; p < np - 1 && k < n; p++) {
+            for (const q of [p, p + 1]) {
+              arr[k * 5] = pts[q * 3]; arr[k * 5 + 1] = pts[q * 3 + 1]; arr[k * 5 + 2] = pts[q * 3 + 2];
+              arr[k * 5 + 3] = bi; arr[k * 5 + 4] = toolVal;
+              k++;
+            }
+          }
+        }
+        return { arr: arr.subarray(0, k * 5), count: k };
+      };
+      const cut = build(true), rap = build(false);
+      R.cutCount = cut.count; R.rapCount = rap.count;
+      gl.bindBuffer(gl.ARRAY_BUFFER, R.cutBuf); gl.bufferData(gl.ARRAY_BUFFER, cut.arr, gl.DYNAMIC_DRAW);
+      gl.bindBuffer(gl.ARRAY_BUFFER, R.rapidBuf); gl.bufferData(gl.ARRAY_BUFFER, rap.arr, gl.DYNAMIC_DRAW);
+    }
+
+    function setData(rawBlocks, tools, zTopIn, o) {
+      o = o || {};
+      toolSpecs = { def: { Rt: 4, Rc: 0, dia: 8, name: '', no: null, tint: 0 } };
+      if (Array.isArray(tools)) {
+        for (const row of tools) {
+          if (row.no === null || row.no === undefined) continue;
+          const sp = parseToolSpec(row);
+          toolSpecs[String(row.no)] = sp;
+          if (!sp.name) sp.name = 'Ø' + sp.dia + (sp.Rc > 0 ? ' R' + sp.Rc : '');
+        }
+      }
+      const blocks = [];
+      let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
+      let zMinCut = Infinity, zMaxAny = -Infinity, maxToolR = 0;
+      for (const rb of rawBlocks) {
+        const src = rb.pts;
+        if (!src || src.length < 6) continue;
+        for (let k = 0; k < src.length; k += 3) {
+          const x = src[k], y = src[k + 1], z = src[k + 2];
           if (x < minX) minX = x; if (x > maxX) maxX = x;
           if (y < minY) minY = y; if (y > maxY) maxY = y;
+          if (z > zMaxAny) zMaxAny = z;
+          if (rb.cut && z < zMinCut) zMinCut = z;
         }
-        items.push({ pts: pts, cut: b.cut, tool: (b.tool !== null && b.tool !== undefined) ? b.tool : fallbackTool });
+        const spec = toolSpecs[String(rb.tool)] || toolSpecs.def;
+        if (rb.cut && spec.Rt > maxToolR) maxToolR = spec.Rt;
+        blocks.push({ raw: rb, tool: rb.tool, tno: (rb.tool !== null && rb.tool !== undefined) ? rb.tool : null, cut: !!rb.cut, mot: rb.mot, spec: spec });
+      }
+      if (!blocks.length) { clear(); return false; }
+      const cx = (minX + maxX) / 2, cy = (minY + maxY) / 2;
+      const zTop = (zTopIn !== null && zTopIn !== undefined && Number.isFinite(Number(zTopIn))) ? Number(zTopIn) : zMaxAny;
+      const zMinRef = (zMinCut < Infinity) ? zMinCut : (zTop - 5);
+
+      // finalize blocks
+      let total = 0;
+      const cum = new Float32Array(blocks.length + 1);
+      let cpCount = 0;
+      for (let bi = 0; bi < blocks.length; bi++) {
+        const b = blocks[bi], rb = b.raw, src = rb.pts, n = Math.floor(src.length / 3);
+        const pts = new Float32Array(n * 3);
+        for (let k = 0; k < n; k++) { pts[k * 3] = src[k * 3] - cx; pts[k * 3 + 1] = src[k * 3 + 1] - cy; pts[k * 3 + 2] = src[k * 3 + 2]; }
+        const bcum = new Float32Array(n);
+        let d = 0;
+        for (let k = 1; k < n; k++) {
+          d += Math.hypot(pts[k * 3] - pts[k * 3 - 3], pts[k * 3 + 1] - pts[k * 3 - 2], pts[k * 3 + 2] - pts[k * 3 - 1]);
+          bcum[k] = d;
+        }
+        const feed = (rb.feed !== null && rb.feed !== undefined && rb.feed > 0) ? rb.feed : 100;
+        const dur = Math.max(1e-4, b.cut ? (d / feed * 60) : (d / 15000 * 60));
+        b.pts = pts; b.cum = bcum; b.len = d; b.feed = feed; b.dur = dur;
+        total += dur; cum[bi + 1] = total;
+        if (b.cut) cpCount++;
+      }
+      scene = {
+        blocks: blocks, N: blocks.length, cum: cum, total: total,
+        rate: total / LOOP_SECONDS,
+        cpStride: Math.max(1, Math.ceil(blocks.length / 40)),
+        cx: cx, cy: cy
+      };
+
+      // stock box
+      const spanX = Math.max(1, maxX - minX), spanY = Math.max(1, maxY - minY);
+      const margin = Math.max(4, Math.max(spanX, spanY) * 0.085);
+      const halfW = spanX / 2 + maxToolR + margin;
+      const halfH = spanY / 2 + maxToolR + margin;
+      const pad = Math.max(2.0, (zTop - zMinRef) * 0.12);
+      const zBottom = zMinRef - pad;
+      const mobile = (window.innerWidth || 1024) <= 760;
+      const NX = mobile ? 112 : 144;
+      const NY = Math.max(56, Math.min(128, Math.round(NX * halfH / halfW)));
+      const dx = (halfW * 2) / (NX - 1), dy = (halfH * 2) / (NY - 1);
+      const h = new Float32Array(NX * NY).fill(zTop);
+      const tm = new Float32Array(NX * NY);
+      const aspect = Math.max(0.4, W / Math.max(1, H));
+      const halfFov = Math.min(FOV / 2, Math.atan(Math.tan(FOV / 2) * aspect));
+      const Rb = Math.hypot(halfW, halfH, (zTop - zBottom) / 2 + (zTop - zBottom) * 0.25);
+      grid = {
+        nx: NX, ny: NY, dx: dx, dy: dy, halfW: halfW, halfH: halfH, zTop: zTop, zBottom: zBottom, zMinRef: zMinRef,
+        h: h, tm: tm, cpHour: new Map(), appBlock: 0, appU: 0, appliedT: 0, dirty: true,
+        fitDist: (Rb / Math.sin(halfFov)) * 0.80,
+        sideTopIdx: (wx, wy) => {
+          const ix = Math.max(0, Math.min(NX - 1, Math.round((wx + halfW) / dx)));
+          const iy = Math.max(0, Math.min(NY - 1, Math.round((wy + halfH) / dy)));
+          return iy * NX + ix;
+        }
+      };
+      play.t = 0; play.playing = false; spin = 0;
+      buildStockBuffers();
+      buildLineBuffers(blocks);
+      if (webgl) updateStockMesh(); 
+      grid.dirty = false;
+      if (o.play) play.playing = true;
+      lastTs = 0;
+      requestRender();
+      return true;
+    }
+
+    function clear() {
+      scene = null; grid = null; play.playing = false; play.t = 0;
+      requestRender();
+    }
+
+    /* ── rendering (WebGL) ── */
+    function drawStock(vp, eye) {
+      const g = grid;
+      gl.useProgram(R.stock.p);
+      gl.uniformMatrix4fv(R.stock.u.uMVP, false, vp);
+      gl.uniform3fv(R.stock.u.uCam, eye);
+      gl.uniform1f(R.stock.u.uZTop, g.zTop);
+      gl.uniform1f(R.stock.u.uZMin, g.zMinRef);
+      // top surface
+      gl.uniform1f(R.stock.u.uMode, 0);
+      gl.enableVertexAttribArray(R.stock.a.aPos);
+      gl.enableVertexAttribArray(R.stock.a.aNrm);
+      gl.enableVertexAttribArray(R.stock.a.aMeta);
+      gl.bindBuffer(gl.ARRAY_BUFFER, R.stockPos); gl.vertexAttribPointer(R.stock.a.aPos, 3, gl.FLOAT, false, 0, 0);
+      gl.bindBuffer(gl.ARRAY_BUFFER, R.stockNrm); gl.vertexAttribPointer(R.stock.a.aNrm, 3, gl.FLOAT, false, 0, 0);
+      gl.bindBuffer(gl.ARRAY_BUFFER, R.stockMeta); gl.vertexAttribPointer(R.stock.a.aMeta, 2, gl.FLOAT, false, 0, 0);
+      gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, R.stockIdx);
+      gl.enable(gl.DEPTH_TEST); gl.depthMask(true); gl.disable(gl.BLEND);
+      gl.drawElements(gl.TRIANGLES, g.idxCount, gl.UNSIGNED_SHORT, 0);
+      // side walls
+      gl.uniform1f(R.stock.u.uMode, 1);
+      gl.bindBuffer(gl.ARRAY_BUFFER, R.sidePos); gl.vertexAttribPointer(R.stock.a.aPos, 3, gl.FLOAT, false, 0, 0);
+      gl.bindBuffer(gl.ARRAY_BUFFER, R.sideNrm); gl.vertexAttribPointer(R.stock.a.aNrm, 3, gl.FLOAT, false, 0, 0);
+      gl.bindBuffer(gl.ARRAY_BUFFER, R.sideMeta); gl.vertexAttribPointer(R.stock.a.aMeta, 2, gl.FLOAT, false, 0, 0);
+      gl.drawArrays(gl.TRIANGLES, 0, 24);
+      gl.disableVertexAttribArray(R.stock.a.aMeta);
+    }
+    function drawFloor(vp, eye) {
+      const g = grid;
+      const ext = Math.max(g.halfW, g.halfH) * 14 + 240;
+      const zf = g.zBottom - 4;
+      gl.useProgram(R.floor.p);
+      gl.uniformMatrix4fv(R.floor.u.uMVP, false, vp);
+      gl.uniform2f(R.floor.u.uHalf, g.halfW, g.halfH);
+      gl.bindBuffer(gl.ARRAY_BUFFER, R.floorBuf);
+      gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([
+        -ext, -ext, zf, ext, -ext, zf, ext, ext, zf, -ext, -ext, zf, ext, ext, zf, -ext, ext, zf
+      ]), gl.DYNAMIC_DRAW);
+      gl.enableVertexAttribArray(R.floor.a.aPos);
+      gl.vertexAttribPointer(R.floor.a.aPos, 3, gl.FLOAT, false, 0, 0);
+      gl.disable(gl.DEPTH_TEST); gl.depthMask(false); gl.disable(gl.BLEND);
+      gl.drawArrays(gl.TRIANGLES, 0, 6);
+      gl.disableVertexAttribArray(R.floor.a.aPos);
+    }
+    function drawLines(vp, eye, curOrder) {
+      if (!scene) return;
+      gl.useProgram(R.line.p);
+      gl.uniformMatrix4fv(R.line.u.uMVP, false, vp);
+      gl.uniform3fv(R.line.u.uCamPos, eye);
+      gl.uniform1f(R.line.u.uLift, 0.10);
+      gl.uniform1f(R.line.u.uCurOrder, curOrder);
+      gl.uniform1f(R.line.u.uFilter, toolFilter === 'all' ? -1 : Number(toolFilter));
+      gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
+      gl.enable(gl.DEPTH_TEST); gl.depthMask(false);
+      gl.enableVertexAttribArray(R.line.a.aPos);
+      gl.enableVertexAttribArray(R.line.a.aExt);
+      const drawOne = (buf, count, past, future) => {
+        if (!count) return;
+        gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+        gl.vertexAttribPointer(R.line.a.aPos, 3, gl.FLOAT, false, 20, 0);
+        gl.vertexAttribPointer(R.line.a.aExt, 2, gl.FLOAT, false, 20, 12);
+        gl.uniform3fv(R.line.u.uPast, past); gl.uniform3fv(R.line.u.uFuture, future);
+        gl.drawArrays(gl.LINES, 0, count);
+      };
+      if (toggles.path) drawOne(R.cutBuf, R.cutCount, [1.0, 0.42, 0.45], [0.42, 0.20, 0.24]);
+      if (toggles.g00) drawOne(R.rapidBuf, R.rapCount, [0.22, 0.74, 0.97], [0.12, 0.30, 0.44]);
+      gl.disableVertexAttribArray(R.line.a.aExt);
+      gl.depthMask(true); gl.disable(gl.BLEND);
+    }
+    function drawTool(vp, eye, s) {
+      const spec = s.block.spec || toolSpecs.def;
+      const geo = getToolGeo(spec);
+      const model = m4Mul(m4Translate(s.pos[0], s.pos[1], s.pos[2]), m4RotZ(spin));
+      gl.useProgram(R.tool.p);
+      gl.uniformMatrix4fv(R.tool.u.uMVP, false, vp);
+      gl.uniformMatrix4fv(R.tool.u.uModel, false, model);
+      gl.uniform3fv(R.tool.u.uCam, eye);
+      gl.bindBuffer(gl.ARRAY_BUFFER, geo.posBuf); gl.enableVertexAttribArray(R.tool.a.aPos); gl.vertexAttribPointer(R.tool.a.aPos, 3, gl.FLOAT, false, 0, 0);
+      gl.bindBuffer(gl.ARRAY_BUFFER, geo.nrmBuf); gl.enableVertexAttribArray(R.tool.a.aNrm); gl.vertexAttribPointer(R.tool.a.aNrm, 3, gl.FLOAT, false, 0, 0);
+      gl.bindBuffer(gl.ARRAY_BUFFER, geo.infoBuf); gl.enableVertexAttribArray(R.tool.a.aInfo); gl.vertexAttribPointer(R.tool.a.aInfo, 2, gl.FLOAT, false, 0, 0);
+      gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, geo.idxBuf);
+      gl.enable(gl.DEPTH_TEST); gl.depthMask(true); gl.disable(gl.BLEND);
+      gl.drawElements(gl.TRIANGLES, geo.count, gl.UNSIGNED_SHORT, 0);
+    }
+    function drawGlow(vp, eye, s, time) {
+      if (!s.cutting) return;
+      const spec = s.block.spec || toolSpecs.def;
+      const Rt = spec.Rt;
+      gl.useProgram(R.glow.p);
+      gl.uniformMatrix4fv(R.glow.u.uMVP, false, vp);
+      gl.uniform3fv(R.glow.u.uCam, eye);
+      gl.uniform1f(R.glow.u.uTime, time);
+      gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE);
+      gl.disable(gl.DEPTH_TEST); gl.depthMask(false);
+      gl.enableVertexAttribArray(R.glow.a.aPos); gl.enableVertexAttribArray(R.glow.a.aNrm);
+      gl.bindBuffer(gl.ARRAY_BUFFER, R.torusPos); gl.vertexAttribPointer(R.glow.a.aPos, 3, gl.FLOAT, false, 0, 0);
+      gl.bindBuffer(gl.ARRAY_BUFFER, R.torusNrm); gl.vertexAttribPointer(R.glow.a.aNrm, 3, gl.FLOAT, false, 0, 0);
+      gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, R.torusIdx);
+      const drawRing = (scale, color) => {
+        const m = m4Mul(m4Translate(s.pos[0], s.pos[1], s.pos[2] + 0.25), m4Scale(scale));
+        gl.uniformMatrix4fv(R.glow.u.uModel, false, m);
+        gl.uniform3fv(R.glow.u.uColor, color);
+        gl.drawElements(gl.TRIANGLES, R.torus.count, gl.UNSIGNED_SHORT, 0);
+      };
+      drawRing(Rt + 0.55, [1.0, 0.52, 0.10]);
+      drawRing(Rt + 1.55, [0.55, 0.22, 0.03]);
+      gl.depthMask(true); gl.disable(gl.BLEND);
+    }
+    function drawGizmo(cm) {
+      if (!gctx || !gizmo) return;
+      const gw = gizmo.width, gh = gizmo.height;
+      gctx.setTransform(1, 0, 0, 1, 0, 0);
+      gctx.clearRect(0, 0, gw, gh);
+      // basis from view matrix (rows = right, up)
+      const v = cm.view;
+      const axes = [
+        { v: [1, 0, 0], c: '#f87171', l: 'X' },
+        { v: [0, 1, 0], c: '#34d399', l: 'Y' },
+        { v: [0, 0, 1], c: '#60a5fa', l: 'Z' }
+      ];
+      const cx = gw / 2, cy = gh / 2, L = gw * 0.30;
+      gctx.lineWidth = Math.max(1.5, gw * 0.028);
+      gctx.font = '700 ' + Math.round(gw * 0.16) + 'px ui-monospace, Consolas, monospace';
+      gctx.textAlign = 'center'; gctx.textBaseline = 'middle';
+      for (const a of axes) {
+        const sx = v[0] * a.v[0] + v[4] * a.v[1] + v[8] * a.v[2];
+        const sy = v[1] * a.v[0] + v[5] * a.v[1] + v[9] * a.v[2];
+        gctx.strokeStyle = a.c; gctx.fillStyle = a.c;
+        gctx.beginPath(); gctx.moveTo(cx, cy); gctx.lineTo(cx + sx * L, cy - sy * L); gctx.stroke();
+        gctx.fillText(a.l, cx + sx * (L + gw * 0.15), cy - sy * (L + gw * 0.15));
       }
     }
-    view.items = items;
-    if (!items.length) { view.box = null; updateCanvasEmpty(); return; }
-    // Z fit range: from XY-cut z_max (auto top) and lowest cut z_min — avoids Z100 rapid retracts squashing the view
-    const tl = state.toolList;
-    let zHi = (tl && tl.zTopAuto !== null) ? tl.zTopAuto : null;
-    let zLo = null;
-    for (const f of state.files) {
-      if (f.zMin !== null && (zLo === null || f.zMin < zLo)) zLo = f.zMin;
+
+    function renderGL() {
+      resize();
+      gl.viewport(0, 0, canvas.width, canvas.height);
+      gl.clearColor(0.030, 0.052, 0.094, 1);
+      gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+      const cm = getCamera();
+      if (!grid) { drawGizmo(cm); return; }
+      drawFloor(cm.vp, cm.eye);
+      if (toggles.stock) drawStock(cm.vp, cm.eye);
+      const s = sampleAt(play.t);
+      if (scene) drawLines(cm.vp, cm.eye, s ? s.order : 0);
+      if (toggles.tool && s) { drawTool(cm.vp, cm.eye, s); drawGlow(cm.vp, cm.eye, s, spin * 0.08); }
+      drawGizmo(cm);
     }
-    if (zHi === null || zLo === null) {
-      let zn = Infinity, zx = -Infinity;
-      for (const it of items) for (let i = 2; i < it.pts.length; i += 3) { const z = it.pts[i]; if (z < zn) zn = z; if (z > zx) zx = z; }
-      if (zHi === null) zHi = zx; if (zLo === null) zLo = zn;
+
+    /* ── Canvas2D fallback ── */
+    function depthRGB(t) {
+      t = Math.max(0, Math.min(1, t));
+      const stops = [[0.15, 0.80, 0.72], [0.20, 0.72, 0.97], [0.36, 0.38, 0.95], [0.65, 0.32, 0.97], [0.95, 0.30, 0.62]];
+      const x = t * 4, i = Math.min(3, Math.floor(x)), f = x - i;
+      const a = stops[i], b = stops[i + 1];
+      return [a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f, a[2] + (b[2] - a[2]) * f];
     }
-    if (!Number.isFinite(minX)) { view.box = null; updateCanvasEmpty(); return; }
-    if (maxX - minX < 1) { minX -= 0.5; maxX += 0.5; }
-    if (maxY - minY < 1) { minY -= 0.5; maxY += 0.5; }
-    if (zHi - zLo < 1) { const c = (zHi + zLo) / 2; zLo = c - 0.5; zHi = c + 0.5; }
-    const padZ = (zHi - zLo) * 0.06;
-    view.box = {
-      minX: minX, maxX: maxX, minY: minY, maxY: maxY,
-      minZ: zLo - padZ, maxZ: zHi + padZ,
-      cx: (minX + maxX) / 2, cy: (minY + maxY) / 2, cz: (zLo + zHi) / 2
-    };
-    updateCanvasEmpty();
-  }
-  function updateCanvasEmpty() {
-    const empty = !view.items.length;
-    els.canvasEmpty.classList.toggle('hidden', !empty);
-  }
-
-  function updateViewReadout() {
-    let azDeg = (view.az / DEG) % 360;
-    if (azDeg < 0) azDeg += 360;
-    const elDeg = view.el / DEG;
-    els.viewReadout.textContent = 'AZ ' + Math.round(azDeg) + '° · EL ' + elDeg.toFixed(1) + '°';
-  }
-  function updateViewButtons() {
-    const b = { top: els.btnTop, front: els.btnFront, iso: els.btnIso };
-    for (const k of Object.keys(b)) b[k].classList.toggle('on', view.preset === k);
-  }
-  function setView(name) {
-    const p = VIEW_PRESETS[name] || VIEW_PRESETS.iso;
-    view.preset = name in VIEW_PRESETS ? name : 'iso';
-    view.az = p.az * DEG;
-    view.el = p.el * DEG;
-    view.zoom = 1;
-    updateViewButtons();
-    updateViewReadout();
-    requestDraw();
-  }
-
-  function draw() {
-    const canvas = els.canvas;
-    const ctx = canvas.getContext('2d');
-    if (!ctx) return;
-    const dpr = window.devicePixelRatio || 1;
-    const cssW = canvas.clientWidth || 1;
-    const cssH = canvas.clientHeight || 1;
-    const bw = Math.max(1, Math.round(cssW * dpr));
-    const bh = Math.max(1, Math.round(cssH * dpr));
-    if (canvas.width !== bw || canvas.height !== bh) { canvas.width = bw; canvas.height = bh; }
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    ctx.clearRect(0, 0, cssW, cssH);
-
-    // background
-    const bg = ctx.createLinearGradient(0, 0, 0, cssH);
-    bg.addColorStop(0, '#0a1528');
-    bg.addColorStop(1, '#060d1a');
-    ctx.fillStyle = bg;
-    ctx.fillRect(0, 0, cssW, cssH);
-
-    updateViewReadout();
-    const box = view.box;
-    if (!box || !view.items.length) {
-      return;
-    }
-    const az = view.az, el = view.el;
-    const ca = Math.cos(az), sa = Math.sin(az), ce = Math.cos(el), se = Math.sin(el);
-    const cx = box.cx, cy = box.cy, cz = box.cz;
-    const PAD = 26;
-
-    // projected bounds of the fit box (world axes: right=(ca,-sa,0), up=(sa*se, ca*se, ce))
-    let pMinX = Infinity, pMaxX = -Infinity, pMinY = Infinity, pMaxY = -Infinity;
-    for (let i = 0; i < 8; i++) {
-      const x = (i & 1) ? box.maxX : box.minX;
-      const y = (i & 2) ? box.maxY : box.minY;
-      const z = (i & 4) ? box.maxZ : box.minZ;
-      const dx = x - cx, dy = y - cy, dz = z - cz;
-      const px = dx * ca - dy * sa;
-      const py = dx * sa * se + dy * ca * se + dz * ce;
-      if (px < pMinX) pMinX = px; if (px > pMaxX) pMaxX = px;
-      if (py < pMinY) pMinY = py; if (py > pMaxY) pMaxY = py;
-    }
-    const spanX = Math.max(1e-6, pMaxX - pMinX);
-    const spanY = Math.max(1e-6, pMaxY - pMinY);
-    const fit = Math.min((cssW - PAD * 2) / spanX, (cssH - PAD * 2) / spanY) * view.zoom;
-    const midPX = (pMinX + pMaxX) / 2, midPY = (pMinY + pMaxY) / 2;
-    const offX = cssW / 2 - midPX * fit;
-    const offY = cssH / 2 + midPY * fit;
-
-    const projX = (x, y) => offX + (x * ca - y * sa) * fit;
-    const projY = (x, y, z) => offY - (x * sa * se + y * ca * se + z * ce) * fit;
-
-    // fit-box wireframe for depth reference
-    const bx = [box.minX, box.maxX], by = [box.minY, box.maxY], bz = [box.minZ, box.maxZ];
-    const corner = (i) => [bx[i & 1], by[(i >> 1) & 1], bz[(i >> 2) & 1]];
-    const edges = [[0,1],[2,3],[4,5],[6,7],[0,2],[1,3],[4,6],[5,7],[0,4],[1,5],[2,6],[3,7]];
-    ctx.lineWidth = 1;
-    ctx.strokeStyle = 'rgba(66, 104, 158, 0.38)';
-    ctx.beginPath();
-    for (const [a, b] of edges) {
-      const A = corner(a), B = corner(b);
-      ctx.moveTo(projX(A[0] - cx, A[1] - cy), projY(A[0] - cx, A[1] - cy, A[2] - cz));
-      ctx.lineTo(projX(B[0] - cx, B[1] - cy), projY(B[0] - cx, B[1] - cy, B[2] - cz));
-    }
-    ctx.stroke();
-
-    // toolpath paths — razor-sharp 1 CSS px lines, batched per colour
-    const pathRapid = new Path2D();
-    const pathCut = new Path2D();
-    const filterTool = view.tool;
-    const hasFilter = (filterTool !== 'all' && filterTool !== null && filterTool !== undefined && filterTool !== '');
-    const filterNum = hasFilter ? Number(filterTool) : null;
-    for (const it of view.items) {
-      if (hasFilter && it.tool !== filterNum) continue;
-      if (it.cut) { if (!view.showCut) continue; } else { if (!view.showRapid) continue; }
-      const pts = it.pts;
-      if (pts.length < 6) continue;
-      const path = it.cut ? pathCut : pathRapid;
-      path.moveTo(projX(pts[0] - cx, pts[1] - cy), projY(pts[0] - cx, pts[1] - cy, pts[2] - cz));
-      for (let i = 3; i < pts.length; i += 3) {
-        path.lineTo(projX(pts[i] - cx, pts[i + 1] - cy), projY(pts[i] - cx, pts[i + 1] - cy, pts[i + 2] - cz));
-      }
-    }
-    ctx.lineJoin = 'round';
-    ctx.lineCap = 'round';
-
-    // G00 rapid — sky blue
-    ctx.strokeStyle = '#38bdf8';
-    ctx.globalAlpha = 0.82;
-    ctx.lineWidth = 1;
-    ctx.stroke(pathRapid);
-
-    // G01~G03 cutting — crisp red
-    ctx.strokeStyle = '#f87171';
-    ctx.globalAlpha = 0.96;
-    ctx.lineWidth = 1;
-    ctx.stroke(pathCut);
-    ctx.globalAlpha = 1;
-
-    // axis triad (bottom-left)
-    const ox = 34, oy = cssH - 26, L = 20;
-    const axes = [
-      { v: [1, 0, 0], c: '#f87171', l: 'X' },
-      { v: [0, 1, 0], c: '#34d399', l: 'Y' },
-      { v: [0, 0, 1], c: '#60a5fa', l: 'Z' }
-    ];
-    ctx.lineWidth = 1.5;
-    ctx.font = '600 9px ' + 'ui-monospace, Consolas, monospace';
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'middle';
-    for (const a of axes) {
-      const vx = a.v[0], vy = a.v[1], vz = a.v[2];
-      const sx = vx * ca - vy * sa;
-      const sy = -(vx * sa * se + vy * ca * se + vz * ce);
-      ctx.strokeStyle = a.c;
+    function render2D() {
+      const ctx = ctx2d; if (!ctx) return;
+      resize();
+      ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+      const bg = ctx.createLinearGradient(0, 0, 0, H);
+      bg.addColorStop(0, '#12233d'); bg.addColorStop(0.5, '#0a1426'); bg.addColorStop(1, '#050a15');
+      ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H);
+      const cm = getCamera();
+      if (!grid) { drawGizmo(cm); return; }
+      const vp = cm.vp;
+      const pr = (x, y, z) => {
+        const w = vp[3] * x + vp[7] * y + vp[11] * z + vp[15] || 1;
+        return [((vp[0] * x + vp[4] * y + vp[8] * z + vp[12]) / w * 0.5 + 0.5) * W, (0.5 - (vp[1] * x + vp[5] * y + vp[9] * z + vp[13]) / w * 0.5) * H];
+      };
+      const g = grid, halfW = g.halfW, halfH = g.halfH, zf = g.zBottom - 5;
+      // floor grid
+      ctx.lineWidth = 1; ctx.strokeStyle = 'rgba(52,92,150,0.35)';
       ctx.beginPath();
-      ctx.moveTo(ox, oy);
-      ctx.lineTo(ox + sx * L, oy + sy * L);
-      ctx.stroke();
-      ctx.fillStyle = a.c;
-      ctx.fillText(a.l, ox + sx * (L + 7), oy + sy * (L + 7));
-    }
-  }
-
-  /* ── pointer orbit / pinch / wheel zoom ── */
-  const pointers = new Map();
-  let drag = null;
-  let pinch = null;
-  function canvasPos(e) {
-    const r = els.canvas.getBoundingClientRect();
-    return { x: e.clientX - r.left, y: e.clientY - r.top };
-  }
-  els.canvas.addEventListener('pointerdown', (e) => {
-    try { els.canvas.setPointerCapture(e.pointerId); } catch (err) {}
-    pointers.set(e.pointerId, canvasPos(e));
-    if (pointers.size === 1) {
-      drag = { id: e.pointerId, lastX: e.clientX, lastY: e.clientY, moved: false };
-      els.canvas.classList.add('dragging');
-    } else if (pointers.size === 2) {
-      drag = null;
-      const pts = Array.from(pointers.values());
-      pinch = { dist: Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y) };
-    }
-  });
-  els.canvas.addEventListener('pointermove', (e) => {
-    if (!pointers.has(e.pointerId)) return;
-    pointers.set(e.pointerId, canvasPos(e));
-    if (pinch && pointers.size === 2) {
-      const pts = Array.from(pointers.values());
-      const d = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
-      if (pinch.dist > 1 && d > 1) {
-        view.zoom = Math.min(30, Math.max(0.15, view.zoom * (d / pinch.dist)));
-        requestDraw();
+      for (let k = -6; k <= 6; k++) {
+        const s = k * Math.max(halfW, halfH) / 4;
+        let a = pr(s, -halfH * 4, zf), b = pr(s, halfH * 4, zf); ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]);
+        a = pr(-halfW * 4, s, zf); b = pr(halfW * 4, s, zf); ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]);
       }
-      pinch.dist = d;
-      return;
+      ctx.stroke();
+      // height cells (painter sort)
+      const nx = g.nx, ny = g.ny, h = g.h, dx = g.dx, dy = g.dy;
+      const step = nx > 100 ? 2 : 1;
+      const cells = [];
+      const zRange = Math.max(0.001, g.zTop - g.zMinRef);
+      for (let iy = 0; iy < ny - 1; iy += step) {
+        const iy2 = Math.min(ny - 1, iy + step);
+        for (let ix = 0; ix < nx - 1; ix += step) {
+          const ix2 = Math.min(nx - 1, ix + step);
+          const h00 = h[iy * nx + ix], h10 = h[iy * nx + ix2], h01 = h[iy2 * nx + ix], h11 = h[iy2 * nx + ix2];
+          const hc = (h00 + h10 + h01 + h11) * 0.25;
+          const cxw = -halfW + (ix + step * 0.5) * dx, cyw = -halfH + (iy + step * 0.5) * dy;
+          cells.push({ ix, iy, ix2, iy2, h00, h10, h01, h11, hc, d: cxw * cm.dir[0] + cyw * cm.dir[1] + hc * cm.dir[2] });
+        }
+      }
+      cells.sort((a, b) => a.d - b.d);
+      const L = [0.45, -0.55, 0.72];
+      for (const c of cells) {
+        const x0 = -halfW + c.ix * dx, x1 = -halfW + c.ix2 * dx, y0 = -halfH + c.iy * dy, y1 = -halfH + c.iy2 * dy;
+        const p00 = pr(x0, y0, c.h00), p10 = pr(x1, y0, c.h10), p11 = pr(x1, y1, c.h11), p01 = pr(x0, y1, c.h01);
+        const gx = -((c.h10 + c.h11) - (c.h00 + c.h01)) / (2 * (x1 - x0));
+        const gy = -((c.h01 + c.h11) - (c.h00 + c.h10)) / (2 * (y1 - y0));
+        const nl = Math.sqrt(gx * gx + gy * gy + 1);
+        const ndl = Math.max(0, (gx * L[0] + gy * L[1] + L[2]) / nl);
+        const diff = 0.38 + 0.72 * ndl;
+        const depth = g.zTop - c.hc;
+        let rgb;
+        if (depth > 0.035) rgb = depthRGB(depth / zRange);
+        else { const b = 0.70 + 0.03 * Math.sin((x0 + x1) * 0.12 + (y0 + y1) * 0.2); rgb = [b * 0.94, b * 0.98, b * 1.04]; }
+        const Rc = Math.min(255, Math.round(rgb[0] * diff * 255)), Gc = Math.min(255, Math.round(rgb[1] * diff * 255)), Bc = Math.min(255, Math.round(rgb[2] * diff * 255));
+        ctx.fillStyle = 'rgb(' + Rc + ',' + Gc + ',' + Bc + ')';
+        ctx.beginPath(); ctx.moveTo(p00[0], p00[1]); ctx.lineTo(p10[0], p10[1]); ctx.lineTo(p11[0], p11[1]); ctx.lineTo(p01[0], p01[1]); ctx.closePath(); ctx.fill();
+        ctx.strokeStyle = ctx.fillStyle; ctx.lineWidth = 0.6; ctx.stroke();
+      }
+      // toolpath overlay
+      const s = sampleAt(play.t);
+      const cur = s ? s.order : 0;
+      if (toggles.path || toggles.g00) {
+        ctx.lineWidth = 1;
+        for (let bi = 0; bi < scene.N; bi++) {
+          const b = scene.blocks[bi];
+          if (b.cut ? !toggles.path : !toggles.g00) continue;
+          if (toolFilter !== 'all' && String(b.tno) !== String(toolFilter)) continue;
+          const past = bi < cur;
+          ctx.strokeStyle = b.cut ? (past ? 'rgba(255,107,114,0.9)' : 'rgba(255,107,114,0.25)') : (past ? 'rgba(56,189,248,0.85)' : 'rgba(56,189,248,0.22)');
+          ctx.beginPath();
+          const pts = b.pts;
+          let a = pr(pts[0], pts[1], pts[2]); ctx.moveTo(a[0], a[1]);
+          for (let k = 3; k < pts.length; k += 3) { a = pr(pts[k], pts[k + 1], pts[k + 2]); ctx.lineTo(a[0], a[1]); }
+          ctx.stroke();
+        }
+      }
+      // tool
+      if (toggles.tool && s) {
+        const spec = s.block.spec || toolSpecs.def;
+        const geo = getToolGeo(spec);
+        const tip = pr(s.pos[0], s.pos[1], s.pos[2]);
+        const top = pr(s.pos[0], s.pos[1], s.pos[2] + geo.top);
+        const side = pr(s.pos[0] + spec.Rt, s.pos[1], s.pos[2]);
+        let px = side[0] - tip[0], py = side[1] - tip[1];
+        const pl = Math.hypot(px, py) || 1; px /= pl; py /= pl;
+        const r = pl;
+        ctx.fillStyle = 'rgba(20,26,40,0.95)';
+        ctx.beginPath();
+        ctx.moveTo(tip[0] - px * r, tip[1] - py * r); ctx.lineTo(tip[0] + px * r, tip[1] + py * r);
+        ctx.lineTo(top[0] + px * r * 1.5, top[1] + py * r * 1.5); ctx.lineTo(top[0] - px * r * 1.5, top[1] - py * r * 1.5); ctx.closePath(); ctx.fill();
+        ctx.fillStyle = '#cfd8e4';
+        ctx.beginPath();
+        ctx.moveTo(tip[0] - px * r, tip[1] - py * r); ctx.lineTo(tip[0] + px * r, tip[1] + py * r);
+        ctx.lineTo(tip[0] + px * r + (top[0] - tip[0]) * 0.45, tip[1] + py * r + (top[1] - tip[1]) * 0.45);
+        ctx.lineTo(tip[0] - px * r + (top[0] - tip[0]) * 0.45, tip[1] - py * r + (top[1] - tip[1]) * 0.45);
+        ctx.closePath(); ctx.fill();
+        if (s.cutting) {
+          const gd = ctx.createRadialGradient(tip[0], tip[1], 0, tip[0], tip[1], Math.max(12, r * 3.2));
+          gd.addColorStop(0, 'rgba(255,190,80,0.85)'); gd.addColorStop(1, 'rgba(255,120,20,0)');
+          ctx.fillStyle = gd; ctx.beginPath(); ctx.arc(tip[0], tip[1], Math.max(12, r * 3.2), 0, Math.PI * 2); ctx.fill();
+        }
+      }
+      drawGizmo(cm);
     }
-    if (!drag || drag.id !== e.pointerId) return;
-    const dx = e.clientX - drag.lastX, dy = e.clientY - drag.lastY;
-    if (!drag.moved && Math.hypot(dx, dy) < 2) return;
-    drag.moved = true;
-    drag.lastX = e.clientX; drag.lastY = e.clientY;
-    if (view.preset !== null) { view.preset = null; updateViewButtons(); }
-    view.az += dx * 0.5 * DEG;
-    view.el = Math.max(-89.9 * DEG, Math.min(89.9 * DEG, view.el - dy * 0.5 * DEG));
-    requestDraw();
-  });
-  function endPointer(e) {
-    pointers.delete(e.pointerId);
-    if (pinch && pointers.size < 2) pinch = null;
-    if (drag && drag.id === e.pointerId) {
-      drag = null;
-      els.canvas.classList.remove('dragging');
+
+    function render() {
+      if (webgl) renderGL(); else render2D();
+      updateHud();
     }
+
+    /* ── HUD ── */
+    function setText(el, key, val) {
+      if (!el) return;
+      if (hudCache[key] !== val) { hudCache[key] = val; el.textContent = val; }
+    }
+    function updateHud() {
+      if (!scene || !grid) {
+        setText(els.hudToolNo, 'tno', 'T–'); setText(els.hudToolName, 'tname', '—');
+        setText(els.hudX, 'x', '0.00'); setText(els.hudY, 'y', '0.00'); setText(els.hudZ, 'z', '0.00');
+        setText(els.hudF, 'f', '0'); setText(els.hudMode, 'mode', 'G00'); setText(els.hudProg, 'prog', '0%');
+        if (els.hudMode) els.hudMode.classList.remove('cut');
+        return;
+      }
+      const s = sampleAt(play.t);
+      if (!s) return;
+      const spec = s.block.spec || toolSpecs.def;
+      const tno = (s.block.tno !== null && s.block.tno !== undefined) ? ('T' + String(s.block.tno).padStart(2, '0')) : 'T–';
+      setText(els.hudToolNo, 'tno', tno);
+      setText(els.hudToolName, 'tname', spec.name || ('Ø' + spec.dia + (spec.Rc > 0 ? ' R' + spec.Rc : '')));
+      setText(els.hudX, 'x', (s.pos[0] + scene.cx).toFixed(2));
+      setText(els.hudY, 'y', (s.pos[1] + scene.cy).toFixed(2));
+      setText(els.hudZ, 'z', s.pos[2].toFixed(2));
+      setText(els.hudF, 'f', s.block.cut ? String(Math.round(s.feed)) : '15000');
+      setText(els.hudMode, 'mode', s.block.cut ? ('G0' + s.mot) : 'G00');
+      if (els.hudMode) els.hudMode.classList.toggle('cut', !!s.cutting);
+      const pct = scene.total > 0 ? Math.max(0, Math.min(1, play.t / scene.total)) : 0;
+      setText(els.hudProg, 'prog', Math.round(pct * 100) + '%');
+      const sv = Math.round(pct * 1000);
+      if (els.seek && Number(els.seek.value) !== sv && !seekDragging) els.seek.value = String(sv);
+      if (els.seek) els.seek.style.setProperty('--p', (pct * 100).toFixed(1) + '%');
+    }
+
+    /* ── readout ── */
+    function updateReadout() {
+      if (!els.viewReadout) return;
+      let azDeg = (cam.az / DEG) % 360; if (azDeg < 0) azDeg += 360;
+      els.viewReadout.textContent = 'AZ ' + Math.round(azDeg) + '° · EL ' + (cam.el / DEG).toFixed(1) + '°';
+    }
+    function updateViewButtons() {
+      const b = { top: els.btnTop, front: els.btnFront, iso: els.btnIso };
+      for (const k of Object.keys(b)) if (b[k]) b[k].classList.toggle('on', cam.preset === k);
+    }
+
+    /* ── loop ── */
+    function advance(dt) {
+      if (!scene) return;
+      spin += dt * 13.0;
+      let t = play.t + dt * scene.rate * play.speed;
+      if (t >= scene.total) {
+        if (LOOP) { t = 0; grid.cpHour.clear(); fillHeight(); grid.appBlock = 0; grid.appU = 0; grid.appliedT = 0; }
+        else { t = scene.total; play.playing = false; }
+      }
+      play.t = t;
+      carveTo(t);
+      grid.dirty = true;
+    }
+    function frame(ts) {
+      rafId = 0;
+      const dt = lastTs ? Math.min(0.08, Math.max(0.001, (ts - lastTs) / 1000)) : 0.016;
+      lastTs = ts;
+      if (scene && play.playing) { advance(dt); needRender = true; }
+      if (needRender) {
+        needRender = false;
+        if (grid && grid.dirty) { if (webgl) updateStockMesh(); grid.dirty = false; }
+        render();
+      }
+      if (scene && play.playing) rafId = requestAnimationFrame(frame);
+      else lastTs = 0;
+    }
+    function requestRender() {
+      needRender = true;
+      if (!rafId) rafId = requestAnimationFrame(frame);
+    }
+
+    /* ── public API ── */
+    function playNow() { if (!scene) return; play.playing = true; lastTs = 0; if (!rafId) rafId = requestAnimationFrame(frame); updatePlayBtn(); requestRender(); }
+    function pauseNow() { play.playing = false; updatePlayBtn(); requestRender(); }
+    function togglePlay() { if (play.playing) pauseNow(); else playNow(); }
+    function seekFrac(f) {
+      if (!scene) return;
+      play.t = Math.max(0, Math.min(1, f)) * scene.total;
+      carveTo(play.t); grid.dirty = true; requestRender();
+    }
+    function seekTime(t) {
+      if (!scene) return;
+      play.t = Math.max(0, Math.min(scene.total, t));
+      carveTo(play.t); grid.dirty = true; requestRender();
+    }
+    function restart() { if (!scene) return; play.t = 0; grid.cpHour.clear(); fillHeight(); grid.appBlock = 0; grid.appU = 0; grid.appliedT = 0; grid.dirty = true; requestRender(); }
+    function setSpeed(v) { play.speed = v; }
+    function setView(name) {
+      const p = VIEW_PRESETS[name] || VIEW_PRESETS.iso;
+      cam.preset = (name in VIEW_PRESETS) ? name : 'iso';
+      cam.az = p.az * DEG; cam.el = p.el * DEG; cam.zoom = 1;
+      updateViewButtons(); updateReadout(); requestRender();
+    }
+    function resetView() { setView(cam.preset || 'iso'); }
+    function zoomBy(f) { cam.zoom = Math.max(0.45, Math.min(4.5, cam.zoom * f)); requestRender(); }
+    function setToggles(t) { if ('stock' in t) toggles.stock = !!t.stock; if ('tool' in t) toggles.tool = !!t.tool; if ('path' in t) toggles.path = !!t.path; if ('g00' in t) toggles.g00 = !!t.g00; requestRender(); }
+    function setToolFilter(v) { toolFilter = v; requestRender(); }
+    function getToolFilter() { return toolFilter; }
+    function redraw() { requestRender(); }
+
+    // init
+    initGL();
+    resize();
+    updateReadout();
+    updateViewButtons();
+    if (typeof ResizeObserver !== 'undefined') {
+      try { new ResizeObserver(() => { requestRender(); }).observe(wrapEl); } catch (e) {}
+    }
+    window.addEventListener('resize', () => requestRender());
+
+    // pointer orbit / pinch / wheel
+    const pointers = new Map();
+    let drag = null, pinch = null;
+    function pos(e) { const r = canvas.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top }; }
+    canvas.addEventListener('pointerdown', (e) => {
+      try { canvas.setPointerCapture(e.pointerId); } catch (err) {}
+      pointers.set(e.pointerId, pos(e));
+      if (pointers.size === 1) { drag = { id: e.pointerId, x: e.clientX, y: e.clientY, moved: false }; canvas.classList.add('dragging'); }
+      else if (pointers.size === 2) {
+        drag = null;
+        const a = Array.from(pointers.values());
+        pinch = { d: Math.hypot(a[0].x - a[1].x, a[0].y - a[1].y) };
+      }
+    });
+    canvas.addEventListener('pointermove', (e) => {
+      if (!pointers.has(e.pointerId)) return;
+      pointers.set(e.pointerId, pos(e));
+      if (pinch && pointers.size === 2) {
+        const a = Array.from(pointers.values());
+        const d = Math.hypot(a[0].x - a[1].x, a[0].y - a[1].y);
+        if (pinch.d > 1 && d > 1) { cam.zoom = Math.max(0.45, Math.min(4.5, cam.zoom * (d / pinch.d))); requestRender(); }
+        pinch.d = d; return;
+      }
+      if (!drag || drag.id !== e.pointerId) return;
+      const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
+      if (!drag.moved && Math.hypot(dx, dy) < 2) return;
+      drag.moved = true; drag.x = e.clientX; drag.y = e.clientY;
+      if (cam.preset !== null) { cam.preset = null; updateViewButtons(); }
+      cam.az += dx * 0.55 * DEG;
+      cam.el = Math.max(-10 * DEG, Math.min(89 * DEG, cam.el - dy * 0.5 * DEG));
+      requestRender();
+    });
+    function endP(e) {
+      pointers.delete(e.pointerId);
+      if (pinch && pointers.size < 2) pinch = null;
+      if (drag && drag.id === e.pointerId) { drag = null; canvas.classList.remove('dragging'); }
+    }
+    canvas.addEventListener('pointerup', endP);
+    canvas.addEventListener('pointercancel', endP);
+    canvas.addEventListener('wheel', (e) => {
+      e.preventDefault();
+      cam.zoom = Math.max(0.45, Math.min(4.5, cam.zoom * Math.exp(-e.deltaY * 0.0012)));
+      requestRender();
+    }, { passive: false });
+
+    return {
+      setData: setData, clear: clear, redraw: redraw,
+      play: playNow, pause: pauseNow, toggle: togglePlay,
+      seekFrac: seekFrac, seekTime: seekTime, restart: restart, setSpeed: setSpeed,
+      setView: setView, resetView: resetView, zoomBy: zoomBy,
+      setToggles: setToggles, setToolFilter: setToolFilter, getToolFilter: getToolFilter,
+      renderNow: function () { resize(); if (grid && grid.dirty) { if (webgl) updateStockMesh(); grid.dirty = false; } render(); },
+      info: function () {
+        const s = scene ? sampleAt(play.t) : null;
+        return {
+          webgl: webgl, blocks: scene ? scene.N : 0, total: scene ? scene.total : 0, time: play.t,
+          progress: scene && scene.total > 0 ? play.t / scene.total : 0, playing: play.playing, speed: play.speed,
+          cutting: s ? s.cutting : false, pos: s ? [s.pos[0] + scene.cx, s.pos[1] + scene.cy, s.pos[2]] : null,
+          tool: s && s.block.tno !== null && s.block.tno !== undefined ? s.block.tno : null,
+          grid: grid ? [grid.nx, grid.ny] : null, cam: { az: cam.az / DEG, el: cam.el / DEG, zoom: cam.zoom, preset: cam.preset }
+        };
+      }
+    };
+  })();
+
+  function updatePlayBtn() {
+    if (!els.btnPlay) return;
+    const info = SIM.info();
+    const playing = info.playing;
+    els.btnPlayLabel.setAttribute('data-i18n', playing ? 'btnPause' : 'btnPlay');
+    els.btnPlayLabel.textContent = tx(playing ? 'btnPause' : 'btnPlay');
   }
-  els.canvas.addEventListener('pointerup', endPointer);
-  els.canvas.addEventListener('pointercancel', endPointer);
-  els.canvas.addEventListener('wheel', (e) => {
-    e.preventDefault();
-    const factor = Math.exp(-e.deltaY * 0.0015);
-    view.zoom = Math.min(30, Math.max(0.15, view.zoom * factor));
-    requestDraw();
-  }, { passive: false });
 
   /* ── events ── */
   els.langKo.addEventListener('click', () => setLang('ko'));
@@ -2060,7 +3120,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = NCP;
     if (files && files.length) await readAndAddFiles(files);
     els.fileInput.value = '';
   });
-  els.btnSample.addEventListener('click', loadSample);
+  els.btnSample.addEventListener('click', () => loadSample());
   els.btnClear.addEventListener('click', clearAll);
 
   // drag & drop
@@ -2093,31 +3153,50 @@ if (typeof module !== 'undefined' && module.exports) module.exports = NCP;
     removeFile(Number(btn.getAttribute('data-remove')));
   });
 
-  // view buttons + keyboard F2/F3/F4
-  els.btnTop.addEventListener('click', () => setView('top'));
-  els.btnFront.addEventListener('click', () => setView('front'));
-  els.btnIso.addEventListener('click', () => setView('iso'));
-  els.btnResetView.addEventListener('click', () => setView(view.preset || 'iso'));
+  // camera presets + keyboard F2/F3/F4
+  els.btnTop.addEventListener('click', () => SIM.setView('top'));
+  els.btnFront.addEventListener('click', () => SIM.setView('front'));
+  els.btnIso.addEventListener('click', () => SIM.setView('iso'));
+  els.btnResetView.addEventListener('click', () => SIM.resetView());
   window.addEventListener('keydown', (e) => {
     if (e.ctrlKey || e.metaKey || e.altKey) return;
     const tag = (e.target && e.target.tagName) || '';
     if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || (e.target && e.target.isContentEditable)) return;
-    if (e.key === 'F2') { e.preventDefault(); setView('top'); }
-    else if (e.key === 'F3') { e.preventDefault(); setView('front'); }
-    else if (e.key === 'F4') { e.preventDefault(); setView('iso'); }
+    if (e.key === 'F2') { e.preventDefault(); SIM.setView('top'); }
+    else if (e.key === 'F3') { e.preventDefault(); SIM.setView('front'); }
+    else if (e.key === 'F4') { e.preventDefault(); SIM.setView('iso'); }
   });
 
-  els.chkRapid.addEventListener('change', () => { view.showRapid = els.chkRapid.checked; requestDraw(); });
-  els.chkCut.addEventListener('change', () => { view.showCut = els.chkCut.checked; requestDraw(); });
+  // simulator toggles
+  els.chkStock.addEventListener('change', () => SIM.setToggles({ stock: els.chkStock.checked }));
+  els.chkTool.addEventListener('change', () => SIM.setToggles({ tool: els.chkTool.checked }));
+  els.chkPath.addEventListener('change', () => SIM.setToggles({ path: els.chkPath.checked }));
+  els.chkG00.addEventListener('change', () => SIM.setToggles({ g00: els.chkG00.checked }));
   els.toolFilter.addEventListener('change', () => {
     const v = els.toolFilter.value;
-    view.tool = (v === 'all') ? 'all' : Number(v);
-    requestDraw();
+    SIM.setToolFilter(v === 'all' ? 'all' : Number(v));
   });
-  els.btnZoomIn.addEventListener('click', () => { view.zoom = Math.min(30, view.zoom * 1.25); requestDraw(); });
-  els.btnZoomOut.addEventListener('click', () => { view.zoom = Math.max(0.15, view.zoom / 1.25); requestDraw(); });
+  els.btnZoomIn.addEventListener('click', () => SIM.zoomBy(1.25));
+  els.btnZoomOut.addEventListener('click', () => SIM.zoomBy(0.8));
 
-  // stock top manual override
+  // playback
+  els.btnPlay.addEventListener('click', () => { SIM.toggle(); updatePlayBtn(); });
+  els.btnRestart.addEventListener('click', () => { SIM.restart(); SIM.play(); updatePlayBtn(); });
+  els.seek.addEventListener('input', () => {
+    const was = SIM.info().playing;
+    if (was) { SIM.pause(); updatePlayBtn(); }
+    SIM.seekFrac(Number(els.seek.value) / 1000);
+  });
+  els.seek.addEventListener('pointerdown', () => { seekDragging = true; });
+  window.addEventListener('pointerup', () => { seekDragging = false; });
+  Array.prototype.forEach.call(document.querySelectorAll('.seg-btn.speed'), (btn) => {
+    btn.addEventListener('click', () => {
+      Array.prototype.forEach.call(document.querySelectorAll('.seg-btn.speed'), (b) => b.classList.toggle('on', b === btn));
+      SIM.setSpeed(Number(btn.getAttribute('data-speed')) || 1);
+    });
+  });
+
+  // stock top manual override — rebuilds the 3D stock instantly, keeps play position
   els.stockTopInput.addEventListener('input', () => {
     const raw = els.stockTopInput.value.trim();
     if (raw === '') state.stockManual = null;
@@ -2125,10 +3204,11 @@ if (typeof module !== 'undefined' && module.exports) module.exports = NCP;
       const v = Number(raw);
       state.stockManual = Number.isFinite(v) ? v : null;
     }
-    renderToolList();
-    rebuildViewItems();
-    renderStats();
-    requestDraw();
+    const prev = SIM.info();
+    renderAll({ rebuild: true, play: false, restart: true });
+    if (prev.progress > 0) SIM.seekFrac(prev.progress);
+    if (prev.playing) SIM.play();
+    updatePlayBtn();
   });
 
   // checkbox (stick-out) — event delegation
@@ -2145,7 +3225,6 @@ if (typeof module !== 'undefined' && module.exports) module.exports = NCP;
     const pad = (v) => String(v).padStart(2, '0');
     const stamp = now.getFullYear() + '-' + pad(now.getMonth() + 1) + '-' + pad(now.getDate()) + ' ' +
       pad(now.getHours()) + ':' + pad(now.getMinutes()) + ':' + pad(now.getSeconds());
-    // offset summary
     const offCounts = new Map();
     for (const f of state.files) {
       const k = f.offset || tx('offsetNone');
@@ -2241,14 +3320,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = NCP;
   }
   els.btnCsv.addEventListener('click', downloadCsv);
 
-  /* ── resize ── */
-  if (typeof ResizeObserver !== 'undefined') {
-    const ro = new ResizeObserver(() => requestDraw());
-    ro.observe(els.canvasWrap);
-  } else {
-    window.addEventListener('resize', requestDraw);
-  }
-  window.addEventListener('orientationchange', () => setTimeout(requestDraw, 120));
+  window.addEventListener('orientationchange', () => setTimeout(() => SIM.redraw(), 120));
 
   /* ── boot ── */
   function boot() {
@@ -2257,15 +3329,15 @@ if (typeof module !== 'undefined' && module.exports) module.exports = NCP;
       if (saved === 'en' || saved === 'ko') state.lang = saved;
     } catch (e) {}
     applyI18n();
-    // Pi Network (Pi App Studio): init, then authenticate on load ONLY inside Pi Browser
-    // (where window.Pi exists and init succeeds). Silent failure in ordinary browsers.
     updatePiPill();
     Promise.resolve(window.NCAllyPi.init()).then(function (ok) {
       updatePiPill();
       if (ok && !window.NCAllyPi.user && !window.NCAllyPi.busy) return window.NCAllyPi.signIn();
     }).catch(function () {});
-    renderAll();
-    if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => requestDraw()).catch(() => {});
+    // Auto-load the built-in 3-tool mold sample and start playing immediately (zero blank boxes).
+    if (!loadSample({ silent: true })) renderAll({ rebuild: true, play: false });
+    updatePlayBtn();
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => SIM.redraw()).catch(() => {});
   }
   window.addEventListener('load', () => {
     if (!window.NCAllyPi.detected) {
@@ -2274,10 +3346,12 @@ if (typeof module !== 'undefined' && module.exports) module.exports = NCP;
         if (ok && !window.NCAllyPi.user && !window.NCAllyPi.busy) return window.NCAllyPi.signIn();
       }).catch(function () {});
     }
-    requestDraw();
+    SIM.redraw();
   });
+  window.NCAllySim = SIM;
   boot();
 })();
+
 </script>
 </body>
 </html>
