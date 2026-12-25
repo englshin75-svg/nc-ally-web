@@ -1,0 +1,2146 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0a1120">
+<meta name="description" content="NC Ally Web (Pi App Studio Edition) — MCT 공구 최소 기장 · TOOL LIST · 1px 공구경로 미리보기. 완전 클라이언트사이드, 파일은 외부로 전송되지 않습니다.">
+<title>NC Ally Web — Pi App Studio Edition</title>
+<style>
+:root{
+  --bg:#0a1120; --card:#101c33; --card-2:#0c1628; --line:#213654; --line-2:#182a45;
+  --text:#e8effb; --muted:#8ea4c4; --dim:#60789a;
+  --teal:#0f766e; --teal-2:#14b8a6; --teal-bg:#0c2a2a;
+  --sky:#38bdf8; --red:#f87171; --amber:#fbbf24; --green:#34d399;
+  --radius:14px;
+  --mono: ui-monospace, "SFMono-Regular", "Cascadia Mono", Consolas, "Liberation Mono", monospace;
+  --sans: "Pretendard", "Malgun Gothic", "Apple SD Gothic Neo", "Noto Sans KR", "Segoe UI", system-ui, -apple-system, sans-serif;
+}
+*{box-sizing:border-box;}
+html,body{margin:0;padding:0;}
+body{
+  font-family:var(--sans); color:var(--text);
+  background:
+    radial-gradient(1200px 600px at 85% -10%, rgba(20,184,166,.12), transparent 60%),
+    radial-gradient(900px 500px at -10% 110%, rgba(56,189,248,.10), transparent 60%),
+    #0a1120;
+  min-height:100vh; -webkit-font-smoothing:antialiased; font-size:14px; line-height:1.45;
+  overflow-x:hidden;
+}
+button, input, select{font-family:inherit;}
+button{color:inherit;}
+
+/* ── top bar ─────────────────────────────────────────── */
+.topbar{position:sticky;top:0;z-index:30;display:flex;align-items:center;gap:12px;padding:9px 18px;background:rgba(9,16,30,.93);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid var(--line-2);}
+.logo{width:38px;height:38px;border-radius:10px;background:linear-gradient(145deg,#14b8a6,#0f766e 60%,#115e59);display:grid;place-items:center;font-weight:800;font-size:15px;letter-spacing:.5px;color:#fff;box-shadow:0 2px 10px rgba(20,184,166,.35);position:relative;flex:0 0 auto;}
+.logo::after{content:"";position:absolute;right:5px;bottom:5px;width:6px;height:6px;border-radius:50%;background:#f87171;box-shadow:0 0 6px #f87171;}
+.brand-text{min-width:0;}
+.brand-line{display:flex;align-items:center;gap:8px;flex-wrap:wrap;}
+.brand-line h1{margin:0;font-size:18px;letter-spacing:.2px;font-weight:800;white-space:nowrap;}
+.edition{font-size:10.5px;font-weight:700;padding:2px 8px;border-radius:999px;background:var(--teal-bg);color:#5eead4;border:1px solid rgba(20,184,166,.35);white-space:nowrap;}
+.brand-sub{font-size:11.5px;color:var(--muted);margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.spacer{flex:1;}
+.lang-switch{display:inline-flex;background:#0b162a;border:1px solid var(--line);border-radius:10px;padding:2px;flex:0 0 auto;}
+.lang-switch button{border:0;background:transparent;color:var(--muted);font-size:12.5px;font-weight:700;padding:5px 11px;border-radius:8px;cursor:pointer;line-height:1.2;}
+.lang-switch button.on{background:var(--teal);color:#fff;}
+.pill{font-size:11px;font-weight:700;padding:4px 9px;border-radius:999px;border:1px solid var(--line);color:var(--muted);background:#0b162a;white-space:nowrap;flex:0 0 auto;}
+.pill.pi{color:#86efac;border-color:rgba(52,211,153,.35);background:rgba(52,211,153,.08);}
+@media (max-width:760px){
+  .brand-sub{display:none;} .pill{display:none;}
+  .brand-line h1{font-size:16px;} .edition{font-size:9.5px;padding:1px 6px;}
+  .topbar{padding:8px 12px;gap:9px;} .logo{width:34px;height:34px;font-size:13px;}
+  .lang-switch button{padding:5px 9px;font-size:12px;}
+}
+
+/* ── layout ──────────────────────────────────────────── */
+.wrap{max-width:1440px;margin:0 auto;padding:14px 16px 8px;display:flex;flex-direction:column;gap:12px;}
+.card{background:linear-gradient(180deg,#111e37 0%,#0d182c 100%);border:1px solid var(--line-2);border-radius:var(--radius);box-shadow:0 8px 26px rgba(0,0,0,.28);}
+@media (max-width:760px){ .wrap{padding:10px 10px 6px;gap:10px;} }
+
+/* ── buttons ─────────────────────────────────────────── */
+.btn{font-weight:700;border-radius:9px;padding:8px 13px;border:1px solid transparent;cursor:pointer;white-space:nowrap;line-height:1.2;font-size:13px;transition:filter .12s, transform .05s, background .12s;}
+.btn:active{transform:translateY(1px);}
+.btn-primary{background:linear-gradient(180deg,#15918a,#0f766e);color:#fff;border-color:#12847c;box-shadow:0 2px 8px rgba(15,118,110,.35);}
+.btn-primary:hover{filter:brightness(1.08);}
+.btn-accent{background:#1b3150;color:#dbeafe;border-color:#2c4a75;}
+.btn-accent:hover{background:#23406a;}
+.btn-secondary{background:#16263f;color:#cfe0f7;border-color:#28405f;}
+.btn-secondary:hover{background:#1c3050;}
+.btn-ghost{background:transparent;color:var(--muted);border-color:#243a5a;}
+.btn-ghost:hover{color:#e2ecfb;border-color:#3a5a85;}
+.btn-sm{padding:6px 10px;font-size:12.5px;border-radius:8px;}
+.icon-btn{background:#13233c;color:#cfe0f7;border:1px solid #28405f;border-radius:8px;width:30px;height:30px;font-size:15px;line-height:1;cursor:pointer;display:grid;place-items:center;padding:0;}
+.icon-btn:hover{background:#1c3354;}
+
+/* ── uploader ────────────────────────────────────────── */
+.upload-card{padding:10px;}
+.dropzone{display:flex;align-items:center;gap:13px;padding:11px 14px;border:1.5px dashed #2b4a75;border-radius:11px;background:rgba(12,23,42,.55);transition:border-color .15s, background .15s;}
+.dropzone.drag{border-color:#38bdf8;background:rgba(56,189,248,.09);}
+.dz-icon{width:38px;height:38px;border-radius:10px;background:rgba(56,189,248,.12);border:1px solid rgba(56,189,248,.3);display:grid;place-items:center;flex:0 0 auto;color:#7dd3fc;}
+.dz-text{min-width:0;flex:1;}
+.dz-text strong{display:block;font-size:13.5px;}
+.dz-text span{display:block;font-size:11.5px;color:var(--muted);}
+.dz-actions{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end;}
+@media (max-width:760px){
+  .dropzone{flex-wrap:wrap;gap:10px;padding:10px 11px;}
+  .dz-icon{display:none;}
+  .dz-text{flex-basis:100%;}
+  .dz-actions{width:100%;justify-content:stretch;}
+  .dz-actions .btn{flex:1 1 auto;text-align:center;padding:9px 8px;font-size:12.5px;}
+}
+.file-area{padding:8px 2px 2px;}
+.file-area[hidden]{display:none;}
+.file-head{display:flex;align-items:center;gap:8px;padding:2px 6px 6px;}
+.sec-label{font-size:11px;font-weight:800;letter-spacing:.07em;color:var(--muted);text-transform:uppercase;}
+.count-badge{font-size:11px;font-weight:700;color:#5eead4;background:var(--teal-bg);border:1px solid rgba(20,184,166,.3);border-radius:999px;padding:1px 8px;}
+.file-groups{display:grid;grid-template-columns:repeat(auto-fit,minmax(235px,1fr));gap:8px;}
+.fgroup{background:rgba(10,20,38,.65);border:1px solid var(--line-2);border-radius:10px;padding:6px 8px;min-width:0;}
+.fgroup-head{display:flex;align-items:center;gap:6px;margin-bottom:3px;}
+.off-badge{font-family:var(--mono);font-size:11.5px;font-weight:800;color:#5eead4;background:var(--teal-bg);border:1px solid rgba(20,184,166,.35);border-radius:6px;padding:1px 7px;letter-spacing:.02em;}
+.frow{display:flex;align-items:center;gap:6px;padding:3px 0;border-top:1px solid rgba(33,54,84,.5);}
+.fgroup-head + .frow{border-top:0;}
+.frow-main{min-width:0;flex:1;}
+.fname{display:block;font-size:12px;font-weight:700;color:#e2ecfb;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.fmeta{display:flex;flex-wrap:wrap;gap:4px;margin-top:2px;align-items:center;}
+.tbadge{font-family:var(--mono);font-size:10.5px;font-weight:800;color:#fecaca;background:rgba(248,113,113,.12);border:1px solid rgba(248,113,113,.35);border-radius:5px;padding:0 5px;}
+.tbadge.h{color:#fde68a;background:rgba(251,191,36,.1);border-color:rgba(251,191,36,.35);}
+.badge-h{font-size:10px;font-weight:700;color:#fde68a;background:rgba(251,191,36,.1);border:1px solid rgba(251,191,36,.3);border-radius:5px;padding:0 4px;}
+.fsmall{font-size:10.5px;color:var(--muted);font-family:var(--mono);}
+.rm-btn{background:transparent;border:1px solid transparent;color:var(--dim);border-radius:6px;width:24px;height:24px;cursor:pointer;font-size:13px;line-height:1;flex:0 0 auto;padding:0;}
+.rm-btn:hover{color:#fca5a5;border-color:rgba(248,113,113,.35);background:rgba(248,113,113,.08);}
+
+/* ── main grid ───────────────────────────────────────── */
+.main-grid{display:grid;grid-template-columns:minmax(0,1.12fr) minmax(0,1fr);gap:12px;align-items:start;}
+@media (max-width:980px){ .main-grid{grid-template-columns:minmax(0,1fr);} }
+.canvas-card{padding:10px 12px;display:flex;flex-direction:column;gap:8px;min-width:0;}
+.card-head{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;}
+.card-title{margin:0;font-size:14px;font-weight:800;letter-spacing:.02em;display:flex;align-items:center;gap:6px;}
+.px-tag{font-family:var(--mono);font-size:10.5px;font-weight:700;color:#7dd3fc;background:rgba(56,189,248,.12);border:1px solid rgba(56,189,248,.3);border-radius:5px;padding:0 5px;}
+.view-btns{display:flex;gap:5px;flex-wrap:wrap;align-items:center;}
+.seg-btn{font-size:11.5px;font-weight:700;background:#10203a;border:1px solid #28405f;color:#b9cde9;border-radius:7px;padding:5px 8px;cursor:pointer;display:inline-flex;align-items:center;gap:4px;line-height:1.2;}
+.seg-btn kbd{font-family:var(--mono);font-size:9.5px;background:rgba(255,255,255,.08);border-radius:3px;padding:0 3px;color:#8ea4c4;}
+.seg-btn:hover{background:#18304f;}
+.seg-btn.on{background:var(--teal);border-color:#14b8a6;color:#fff;}
+.seg-btn.on kbd{background:rgba(255,255,255,.18);color:#e6fffb;}
+.canvas-tools{display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:12px;color:var(--muted);}
+.chk{display:inline-flex;align-items:center;gap:5px;cursor:pointer;user-select:none;-webkit-user-select:none;color:#c9d9ef;font-size:12px;font-weight:600;}
+.chk input{accent-color:#14b8a6;width:14px;height:14px;margin:0;}
+.swatch{width:14px;height:3px;border-radius:2px;display:inline-block;}
+.sw-rapid{background:#38bdf8;} .sw-cut{background:#f87171;}
+.sel-wrap{display:inline-flex;align-items:center;gap:5px;}
+select{font-size:12px;background:#0f1e36;color:#dbeafe;border:1px solid #28405f;border-radius:7px;padding:3px 6px;max-width:190px;}
+.zoom-btns{margin-left:auto;display:flex;gap:4px;}
+.canvas-wrap{position:relative;border-radius:11px;overflow:hidden;border:1px solid #1c314f;background:#081120;height:clamp(260px,38vh,520px);}
+#toolpath{display:block;width:100%;height:100%;touch-action:none;cursor:grab;}
+#toolpath.dragging{cursor:grabbing;}
+.canvas-empty{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;text-align:center;color:#6c86a8;font-size:12.5px;pointer-events:none;padding:16px;}
+.canvas-empty.hidden{display:none;}
+.canvas-empty .ce-ico{font-size:22px;opacity:.6;}
+.canvas-empty .ce-sub{font-size:11px;color:#516b8d;}
+.view-readout{position:absolute;right:8px;top:7px;font-family:var(--mono);font-size:10px;color:#7391b5;background:rgba(8,17,32,.72);border:1px solid #1d3352;border-radius:5px;padding:1px 6px;pointer-events:none;letter-spacing:.02em;}
+.stats-bar{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;}
+.stat{background:rgba(9,19,36,.75);border:1px solid var(--line-2);border-radius:9px;padding:5px 8px;min-width:0;}
+.stat-label{display:block;font-size:10px;color:var(--dim);font-weight:700;letter-spacing:.03em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.stat-val{display:block;font-family:var(--mono);font-size:13px;font-weight:800;color:#e8f1ff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.stat-val small{font-size:10px;font-weight:600;color:var(--muted);margin-left:2px;}
+@media (max-width:520px){ .stats-bar{grid-template-columns:repeat(3,minmax(0,1fr));} }
+
+/* ── TOOL LIST ───────────────────────────────────────── */
+.tool-card{padding:10px 12px;display:flex;flex-direction:column;gap:8px;min-width:0;}
+.tl-icon{font-size:14px;}
+.stock-top{display:flex;align-items:center;gap:6px;font-size:11.5px;color:var(--muted);font-weight:600;}
+.stock-top input{width:88px;font-family:var(--mono);font-size:12px;background:#0f1e36;color:#e8f1ff;border:1px solid #2b4568;border-radius:7px;padding:3px 6px;text-align:right;}
+.stock-top input::placeholder{color:#5b7496;}
+.stock-top input:focus{outline:none;border-color:#14b8a6;box-shadow:0 0 0 2px rgba(20,184,166,.2);}
+.tool-actions{display:flex;align-items:center;gap:6px;flex-wrap:wrap;}
+.stock-note{font-size:10.5px;color:var(--muted);font-family:var(--mono);}
+.table-scroll{border:1px solid var(--line-2);border-radius:10px;overflow-x:auto;-webkit-overflow-scrolling:touch;background:rgba(8,17,33,.6);}
+.tool-table{width:100%;border-collapse:collapse;font-size:12px;min-width:520px;}
+.tool-table th{font-size:10.5px;font-weight:800;color:#9db4d4;background:#0f1e36;padding:6px 6px;text-align:center;border-bottom:1px solid #25405f;white-space:nowrap;letter-spacing:.02em;line-height:1.25;}
+.tool-table th .th-sub{display:block;font-size:9.5px;font-weight:600;color:#6f8bb0;}
+.tool-table td{padding:6px 6px;border-bottom:1px solid rgba(37,64,95,.55);text-align:center;vertical-align:middle;font-family:var(--mono);font-size:11.5px;color:#dbe7f8;white-space:nowrap;}
+.tool-table tr:last-child td{border-bottom:0;}
+.tool-table td.tno{font-weight:800;color:#fff;font-size:12.5px;}
+.tool-table td.tool{text-align:left;font-family:var(--sans);}
+.tool-table .tname{font-weight:700;color:#eef5ff;}
+.tool-table .tspec{color:#93aacb;margin-left:5px;}
+.tool-table td.minlen{font-weight:800;color:#86efac;background:rgba(52,211,153,.07);}
+.tool-table td.zmax{color:#7dd3fc;}
+.tool-table td.zmin{color:#fca5a5;}
+.tool-table td.chkcell input{accent-color:#14b8a6;width:16px;height:16px;cursor:pointer;vertical-align:middle;}
+.tool-table td.fromH{color:#fde68a;}
+.empty-row td{color:var(--dim);font-family:var(--sans);padding:22px 8px;white-space:normal;text-align:center;}
+.tool-notes{font-size:10.5px;color:var(--dim);line-height:1.5;margin:0;}
+.tool-notes p{margin:0 0 2px;}
+.tool-notes b{color:#8fa9cc;font-weight:700;}
+
+footer{max-width:1440px;margin:0 auto;padding:2px 16px 14px;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;color:var(--dim);font-size:11px;}
+footer .foot-pi{font-family:var(--mono);font-size:10px;}
+
+/* ── mobile TOOL LIST: each row becomes a readable card ── */
+@media (max-width:600px){
+  .table-scroll{border:0;background:transparent;overflow-x:visible;}
+  .tool-table{min-width:0;display:block;width:100%;font-size:12px;}
+  .tool-table thead{display:none;}
+  .tool-table tbody{display:flex;flex-direction:column;gap:8px;}
+  .tool-table tbody tr{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px 8px;background:rgba(10,20,38,.72);border:1px solid var(--line-2);border-radius:10px;padding:8px 10px;}
+  .tool-table td{padding:1px 0;border:0 !important;text-align:left;font-size:12.5px;white-space:normal;background:transparent !important;}
+  .tool-table td::before{content:attr(data-label);display:block;font-family:var(--sans);font-size:9.5px;font-weight:700;color:var(--dim);letter-spacing:.03em;margin-bottom:1px;}
+  .tool-table td.tno{grid-column:1;grid-row:1;font-size:15px;align-self:center;}
+  .tool-table td.tool{grid-column:2 / 4;grid-row:1;text-align:left;align-self:center;}
+  .tool-table td.zmax{grid-column:1;grid-row:2;}
+  .tool-table td.zmin{grid-column:2;grid-row:2;}
+  .tool-table td.depth{grid-column:3;grid-row:2;}
+  .tool-table td.minlen{grid-column:1 / 3;grid-row:3;font-size:13px;border-radius:6px;padding:4px 6px;background:rgba(52,211,153,.08) !important;}
+  .tool-table td.chkcell{grid-column:3;grid-row:3;text-align:left;align-self:center;}
+  .tool-table td.chkcell input{width:22px;height:22px;margin-top:2px;}
+  .tool-table tr.empty-row{display:block;}
+  .tool-table tr.empty-row td{display:block;text-align:center;padding:18px 6px;}
+  .tool-table tr.empty-row td::before{display:none;}
+}
+
+/* ── A4 print sheet (screen hidden) ──────────────────── */
+.print-sheet{display:none;}
+.pbox{display:inline-block;width:5.4mm;height:5.4mm;border:1.4pt solid #111;vertical-align:middle;position:relative;box-sizing:border-box;}
+.pbox-on::after{content:"";position:absolute;left:1.05mm;top:0.25mm;width:1.7mm;height:3.1mm;border:solid #111;border-width:0 0.75mm 0.75mm 0;transform:rotate(42deg);}
+@page{ size: A4 portrait; margin: 12mm; }
+@media print{
+  html, body{ background:#fff !important; color:#000 !important; }
+  body > *:not(#printSheet){ display:none !important; }
+  #printSheet{ display:block !important; color:#000; background:#fff; font-family:"Malgun Gothic","Apple SD Gothic Neo","Noto Sans KR",Arial,sans-serif; }
+  .ps-title{ font-size:22pt; font-weight:800; margin:0 0 2mm; letter-spacing:-.01em; }
+  .ps-rule{ height:3px; background:#0f766e; margin:1.5mm 0 3.5mm; -webkit-print-color-adjust:exact; print-color-adjust:exact; }
+  table.ps-meta{ width:100%; border-collapse:collapse; margin:0 0 1.5mm; }
+  table.ps-meta td{ font-size:9.5pt; padding:0; vertical-align:top; }
+  table.ps-meta td.r{ text-align:right; }
+  .ps-stock{ font-size:8.8pt; color:#444; margin:0 0 3.5mm; }
+  table.ps-table{ width:100%; border-collapse:collapse; table-layout:fixed; }
+  table.ps-table thead{ display:table-header-group; }
+  table.ps-table th{ font-size:10pt; font-weight:700; background:#f1f5f9; border:1pt solid #111; padding:2.4mm 1.5mm; text-align:center; -webkit-print-color-adjust:exact; print-color-adjust:exact; line-height:1.25; }
+  table.ps-table td{ font-size:11pt; border:1pt solid #111; padding:2.8mm 2mm; text-align:center; vertical-align:middle; }
+  table.ps-table td.tno{ font-size:12.5pt; font-weight:800; }
+  table.ps-table td.tool{ text-align:left; white-space:pre-wrap; font-weight:700; }
+  table.ps-table td.minlen{ font-weight:800; }
+  table.ps-table tr{ page-break-inside:avoid; break-inside:avoid; }
+  .ps-empty{ text-align:center; padding:10mm; color:#666; }
+  .ps-notes{ font-size:9pt; color:#333; margin-top:5mm; line-height:1.55; }
+  .ps-notes p{ margin:0 0 1mm; }
+  .ps-foot{ margin-top:14mm; padding-top:2mm; border-top:1px solid #bbb; font-size:8pt; color:#777; display:flex; justify-content:space-between; gap:4mm; }
+}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="logo" aria-hidden="true">NC</div>
+  <div class="brand-text">
+    <div class="brand-line">
+      <h1>NC Ally Web</h1>
+      <span class="edition">Pi App Studio Edition</span>
+    </div>
+    <div class="brand-sub" data-i18n="subtitle">MCT 공구 최소 기장 · TOOL LIST · 1px 공구경로 미리보기</div>
+  </div>
+  <div class="spacer"></div>
+  <div class="lang-switch" role="group" aria-label="Language">
+    <button type="button" id="langKo" class="on" data-lang="ko">한국어</button>
+    <button type="button" id="langEn" data-lang="en">EN</button>
+  </div>
+  <span class="pill" id="piPill">Browser</span>
+</header>
+
+<main class="wrap">
+
+  <!-- ── upload / files ── -->
+  <section class="card upload-card">
+    <div class="dropzone" id="dropzone">
+      <div class="dz-icon" aria-hidden="true">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4"/><path d="M6 10l6-6 6 6"/><path d="M4 20h16"/></svg>
+      </div>
+      <div class="dz-text">
+        <strong data-i18n="dropTitle">NC 파일을 여기로 끌어다 놓거나</strong>
+        <span data-i18n="dropSub">.nc · .tap · .cnc · .txt · .gcode · .min — UTF-8 / EUC-KR(CP949) 자동 인식 · 여러 파일 동시에</span>
+      </div>
+      <div class="dz-actions">
+        <button type="button" id="btnPick" class="btn btn-primary" data-i18n="btnPick">NC 파일 선택</button>
+        <button type="button" id="btnSample" class="btn btn-accent" data-i18n="btnSample">샘플 파일 불러오기</button>
+        <button type="button" id="btnClear" class="btn btn-ghost" data-i18n="btnClear">전체 비우기</button>
+      </div>
+    </div>
+    <input id="fileInput" type="file" hidden multiple accept=".nc,.tap,.cnc,.txt,.gcode,.min">
+
+    <div class="file-area" id="fileArea" hidden>
+      <div class="file-head">
+        <span class="sec-label" data-i18n="filesTitle">작업 파일</span>
+        <span class="count-badge" id="fileCount">0</span>
+      </div>
+      <div class="file-groups" id="fileGroups"></div>
+    </div>
+  </section>
+
+  <!-- ── canvas + TOOL LIST ── -->
+  <div class="main-grid">
+
+    <section class="card canvas-card">
+      <div class="card-head">
+        <h2 class="card-title"><span data-i18n="canvasTitle">공구경로 미리보기</span><span class="px-tag">1px</span></h2>
+        <div class="view-btns">
+          <button type="button" class="seg-btn" data-view="top" id="btnTop">TOP <kbd>F2</kbd></button>
+          <button type="button" class="seg-btn" data-view="front" id="btnFront">FRONT <kbd>F3</kbd></button>
+          <button type="button" class="seg-btn on" data-view="iso" id="btnIso">ISO <kbd>F4</kbd></button>
+          <button type="button" class="btn btn-ghost btn-sm" id="btnResetView" data-i18n="btnResetView">초기화</button>
+        </div>
+      </div>
+      <div class="canvas-tools">
+        <label class="chk"><input type="checkbox" id="chkRapid" checked><span class="swatch sw-rapid"></span><span data-i18n="chkRapid">G00 급이송</span></label>
+        <label class="chk"><input type="checkbox" id="chkCut" checked><span class="swatch sw-cut"></span><span data-i18n="chkCut">G01~G03 절삭</span></label>
+        <label class="sel-wrap"><span data-i18n="toolFilter">공구 필터</span><select id="toolFilter"></select></label>
+        <div class="zoom-btns">
+          <button type="button" class="icon-btn" id="btnZoomOut" data-i18n-title="zoomOut" title="축소">−</button>
+          <button type="button" class="icon-btn" id="btnZoomIn" data-i18n-title="zoomIn" title="확대">+</button>
+        </div>
+      </div>
+      <div class="canvas-wrap" id="canvasWrap">
+        <canvas id="toolpath" aria-label="Toolpath preview"></canvas>
+        <div class="view-readout" id="viewReadout">AZ 45° · EL 35.3°</div>
+        <div class="canvas-empty" id="canvasEmpty">
+          <div class="ce-ico">◎</div>
+          <div data-i18n="emptyCanvas">NC 파일을 불러오거나 샘플 파일 불러오기를 누르세요</div>
+          <div class="ce-sub" data-i18n="emptyCanvasSub">G00 급이송은 하늘색, G01~G03 절삭은 빨간색 1px 선으로 표시됩니다</div>
+        </div>
+      </div>
+      <div class="stats-bar">
+        <div class="stat"><span class="stat-label" data-i18n="statLines">총 줄 수</span><span class="stat-val" id="statLines">0</span></div>
+        <div class="stat"><span class="stat-label" data-i18n="statCut">절삭 거리</span><span class="stat-val" id="statCut">0<small>mm</small></span></div>
+        <div class="stat"><span class="stat-label" data-i18n="statRapid">급이송 거리</span><span class="stat-val" id="statRapid">0<small>mm</small></span></div>
+        <div class="stat"><span class="stat-label" data-i18n="statTime">예상 시간</span><span class="stat-val" id="statTime">0:00:00</span></div>
+        <div class="stat"><span class="stat-label" data-i18n="statTools">공구 수</span><span class="stat-val" id="statTools">0</span></div>
+      </div>
+    </section>
+
+    <section class="card tool-card">
+      <div class="card-head">
+        <h2 class="card-title"><span class="tl-icon" aria-hidden="true">📋</span> TOOL LIST</h2>
+        <div class="stock-top">
+          <label for="stockTopInput" data-i18n="stockTopLabel">소재 상단 Z (mm):</label>
+          <input id="stockTopInput" type="number" step="0.01" inputmode="decimal" data-i18n-ph="stockTopPhAuto" placeholder="자동" data-i18n-title="stockTopTitle" title="비우면 자동 — XY 이동이 있는 절삭 블록의 최고 Z">
+        </div>
+      </div>
+      <div class="tool-actions">
+        <button type="button" id="btnPrint" class="btn btn-primary btn-sm">🖨 <span data-i18n="btnPrint">A4 인쇄하기</span></button>
+        <button type="button" id="btnCsv" class="btn btn-secondary btn-sm">⬇ <span data-i18n="btnCsv">CSV 저장</span></button>
+        <span class="stock-note" id="stockNote"></span>
+      </div>
+      <div class="table-scroll">
+        <table class="tool-table" id="toolTable">
+          <thead>
+            <tr>
+              <th data-i18n="thT">T번호</th>
+              <th data-i18n="thTool">공구명 (Ø / R)</th>
+              <th data-i18n="thZmax">최고점 Z</th>
+              <th data-i18n="thZmin">최저점 Z</th>
+              <th data-i18n="thDepth">가공 깊이</th>
+              <th><span data-i18n="thMinlen">필요 최소 기장</span><span class="th-sub" data-i18n="thMinlenSub">(mm 이상)</span></th>
+              <th data-i18n="thCheck">물림 확인</th>
+            </tr>
+          </thead>
+          <tbody id="toolBody"></tbody>
+        </table>
+      </div>
+      <div class="tool-notes">
+        <p data-i18n="note1">※ 필요 최소 기장 = (전체 가공깊이 + 여유 5mm)를 5mm 단위로 1회 올림 — NC Ally와 같은 공식 (예: 4.5 → 10 mm 이상, 16.0 → 25 mm 이상). 같은 T번호가 여러 파일에 걸리면 가장 긴 값.</p>
+        <p data-i18n="note2">※ 최고점 Z 는 XY 이동이 있는 절삭 블록(G01~G03)의 Z 만 사용 — G00 급이송과 수직 허공 G01 진입(예: Z10.43)은 제외. 최저점 Z 는 절삭 블록의 가장 낮은 Z.</p>
+        <p data-i18n="note3">※ 물림 확인 칸을 클릭하면 □ → ☑ 로 바뀝니다 (인쇄·CSV에 그대로 반영).</p>
+      </div>
+    </section>
+  </div>
+</main>
+
+<footer>
+  <span>NC Ally Web · Created by DaemiSam (대미샘)</span>
+  <span class="foot-pi" id="footPi"></span>
+</footer>
+
+<!-- A4 print sheet (filled dynamically, shown only in @media print) -->
+<div id="printSheet" class="print-sheet" aria-hidden="true"></div>
+
+<noscript><div style="padding:16px;color:#fca5a5">JavaScript가 필요합니다. / JavaScript is required.</div></noscript>
+
+<script>
+/* ==NC_PARSER_START== */
+/* NC Ally Web — parser engine.
+   Faithful JS port of the NC Ally engine rules (downloads/NC_Ally_Dist.py, read-only reference):
+   · scanNcCutZRange(): z_min = lowest cutting Z; z_max = highest Z of cutting blocks WITH XY motion only
+     (G00 rapid & pure vertical air G01 plunge ignored; lead-in within 2 mm below last rapid Z excluded).
+   · toolMinLengthRecommended(): ceil(round(min_length_mm - 1e-9, 6) / 5) * 5 — a single 5 mm round-up, NO double +5.
+   · detectTNumber / detectHNumber (H fallback) · extractToolHeaderName · parseToolMetaFromLines (D/R/S)
+   · traceMotion(): G00/G01/G02/G03 segments with arcs, M98 sub-calls, feed modal, M6 count, distances & est. time.
+*/
+const NCP = (() => {
+  'use strict';
+  const WORD_RE = /([A-Z])([+-]?\d*\.?\d*)/g;
+  const COMMENT_RE = /\([^)]*\)/g;
+  const TOOL_TAG_RE = /TOOL\s*:\s*([^\s,;()]+(?:\([^)]*\))?)/i;
+  const TOOL_NAME_TOKEN_RE = /[A-Za-z][A-Za-z0-9.]*/g;
+  const OFFSET_RE = /\bG54\.1\s*P\d+|\bG5[4-9]\b/i;
+
+  const FEED_FALLBACK_MM_PER_MIN = 100.0;
+  const RAPID_MM_PER_MIN = 15000.0;
+  const ATC_SEC = 10.0;
+  const CLEARANCE_MM = 5.0;
+  const MIN_LENGTH_STEP_MM = 5.0;
+  const MIN_LENGTH_EXTRA_MM = 0.0;
+  const LEADIN_MAX_DROP_MM = 2.0;
+
+  const NUM_RE_SRC = '(\\d+(?:\\.\\d*)?|\\.\\d+)';
+  const META_D_PATTERNS = [
+    new RegExp('TOOL\\s+DIAMETER\\s*[:=]?\\s*' + NUM_RE_SRC, 'i'),
+    new RegExp('DIA(?:METER)?\\s*[:=]?\\s*' + NUM_RE_SRC, 'i'),
+    new RegExp('(?<![A-Z0-9.])D\\s*[:=]?\\s*' + NUM_RE_SRC, 'i'),
+    new RegExp('(?:공구\\s*경|지름)\\s*[:=]?\\s*' + NUM_RE_SRC)
+  ];
+  const META_R_PATTERNS = [
+    new RegExp('COR?NER\\s*[-_\\s]*R\\s*[:=]?\\s*' + NUM_RE_SRC, 'i'),
+    new RegExp('CORNER[\\s_-]*R\\s*[:=]?\\s*' + NUM_RE_SRC, 'i'),
+    new RegExp('코너\\s*R?\\s*[:=]?\\s*' + NUM_RE_SRC, 'i'),
+    new RegExp('(?<![A-Z0-9.])R\\s*[:=]?\\s*' + NUM_RE_SRC, 'i')
+  ];
+  const SPINDLE_CMD_RE = /(?<![A-Z])M0?[34](?![0-9])/i;
+  const SPINDLE_WORD_RE = /(?<![A-Z])S\s*(\d+(?:\.\d*)?|\.\d+)/i;
+
+  /* ── text helpers ── */
+  function splitLines(text) {
+    const parts = String(text == null ? '' : text).replace(/^\uFEFF/, '').split(/\r\n|\n|\r/);
+    if (parts.length && parts[parts.length - 1] === '') parts.pop(); // match Python str.splitlines()
+    return parts;
+  }
+  function codeOnly(line) {
+    return String(line).replace(COMMENT_RE, '').split(';')[0];
+  }
+  function codeOnlyEx(line) { // strips nested paren comments too (for spindle S)
+    const s = String(line || '');
+    let out = '', depth = 0;
+    for (let i = 0; i < s.length; i++) {
+      const ch = s[i];
+      if (ch === '(') { depth++; continue; }
+      if (ch === ')') { if (depth > 0) depth--; continue; }
+      if (ch === ';' && depth === 0) break;
+      if (depth === 0) out += ch;
+    }
+    return out;
+  }
+  function wordList(code) {
+    const out = [];
+    WORD_RE.lastIndex = 0;
+    let m;
+    while ((m = WORD_RE.exec(code)) !== null) {
+      const ch = m[1], val = m[2];
+      if (val === '' || val === '+' || val === '-') continue;
+      const v = Number(val);
+      if (!Number.isFinite(v)) continue;
+      out.push([ch, v]);
+    }
+    return out;
+  }
+
+  /* ── O#### program separation (same rule as NC Ally trace) ── */
+  function parseNcProgramsForTrace(lines) {
+    const programs = new Map();
+    let curProg = null;
+    const mainLines = [];
+    for (const ln of lines) {
+      const clean = codeOnly(ln).trim().toUpperCase();
+      const mO = /^O0*(\d+)\b/.exec(clean);
+      if (mO) {
+        curProg = parseInt(mO[1], 10);
+        if (!programs.has(curProg)) programs.set(curProg, []);
+        continue;
+      }
+      if (curProg === null) mainLines.push(ln);
+      else programs.get(curProg).push(ln);
+    }
+    return { mainLines, programs };
+  }
+  function hasMeaningful(lines) {
+    for (const ln of lines) {
+      const c = codeOnly(ln).trim();
+      if (c !== '' && c !== '%') return true;
+    }
+    return false;
+  }
+  function entryLinesFor(mainLines, programs) {
+    if (!programs.size) return mainLines;
+    return hasMeaningful(mainLines) ? mainLines : programs.values().next().value;
+  }
+
+  /* ── exact port of scan_nc_cut_z_range() ── */
+  function scanNcCutZRange(lines) {
+    const list = Array.isArray(lines) ? lines : splitLines(lines);
+    const { mainLines, programs } = parseNcProgramsForTrace(list);
+    const entry = entryLinesFor(mainLines, programs);
+    const state = {
+      motion: 0, abs: true, x: 0.0, y: 0.0, z: 0.0, z_known: false, last_cut: false,
+      z_min: null, z_max: null, xy_z_max: null, xy_seen: false,
+      last_rapid_z: null, leadin_z: null
+    };
+    scanCutZLines(entry, programs, 0, state);
+    const zMaxUsed = (state.xy_seen && state.xy_z_max !== null) ? state.xy_z_max : state.z_max;
+    return [state.z_min, zMaxUsed];
+  }
+
+  function scanCutZLines(linesList, programs, depth, state) {
+    if (depth > 4) return false;
+    for (const ln of linesList) {
+      const code = codeOnly(ln).trim().toUpperCase();
+      if (!code || code === '%') continue;
+      const words = wordList(code);
+      if (!words.length) continue;
+      const gCodes = [], mCodes = [];
+      const vals = {};
+      for (const [c, v] of words) {
+        if (c === 'G') gCodes.push(Math.abs(v - Math.round(v)) < 1e-6 ? Math.round(v) : v);
+        else if (c === 'M') mCodes.push(Math.round(v));
+        else if (c === 'X' || c === 'Y' || c === 'Z' || c === 'I' || c === 'J' || c === 'K' || c === 'R' || c === 'P') vals[c] = v;
+      }
+      if (mCodes.includes(99)) return true;
+      if ((mCodes.includes(98) || mCodes.includes(198)) && 'P' in vals) {
+        const subId = Math.round(vals.P);
+        if (programs.has(subId)) scanCutZLines(programs.get(subId), programs, depth + 1, state);
+        state.last_cut = false;
+        state.leadin_z = null;
+        continue;
+      }
+      // G28 / G53 return lines never count toward Z range
+      if (gCodes.includes(28) || gCodes.includes(53)) {
+        state.last_cut = false;
+        state.leadin_z = null;
+        continue;
+      }
+      if (gCodes.includes(90)) state.abs = true;
+      if (gCodes.includes(91)) state.abs = false;
+      for (const g of gCodes) if (g === 0 || g === 1 || g === 2 || g === 3) state.motion = g;
+      const hasAxis = ('X' in vals || 'Y' in vals || 'Z' in vals);
+      const mot = state.motion;
+      const fullCircleOnly = (!hasAxis && (mot === 2 || mot === 3) && ('I' in vals || 'J' in vals || 'K' in vals));
+      if (!hasAxis && !fullCircleOnly) continue;
+      if ('Z' in vals) state.z_known = true;
+      const x0 = state.x, y0 = state.y, z0 = state.z;
+      let x1, y1, z1;
+      if (state.abs) {
+        x1 = ('X' in vals) ? vals.X : x0;
+        y1 = ('Y' in vals) ? vals.Y : y0;
+        z1 = ('Z' in vals) ? vals.Z : z0;
+      } else {
+        x1 = x0 + (('X' in vals) ? vals.X : 0.0);
+        y1 = y0 + (('Y' in vals) ? vals.Y : 0.0);
+        z1 = z0 + (('Z' in vals) ? vals.Z : 0.0);
+      }
+      const setupZ = gCodes.includes(43);
+      if (mot === 0 && !setupZ) {
+        if ('Z' in vals) state.last_rapid_z = z1;
+        state.leadin_z = null;
+      }
+      if ((mot === 1 || mot === 2 || mot === 3) && state.z_known && !setupZ) {
+        let lo = z1, hi = z1;
+        if (state.last_cut) {
+          if (z0 < lo) lo = z0;
+          if (z0 > hi) hi = z0;
+        }
+        if (state.z_min === null || lo < state.z_min) state.z_min = lo;
+        if (state.z_max === null || hi > state.z_max) state.z_max = hi;
+        const xyMove = (Math.abs(x1 - x0) > 1e-4 || Math.abs(y1 - y0) > 1e-4);
+        const xyCut = xyMove || ((mot === 2 || mot === 3) &&
+          ('I' in vals || 'J' in vals || 'K' in vals || 'R' in vals || 'X' in vals || 'Y' in vals));
+        if (xyCut) {
+          state.xy_seen = true;
+          const leadZ = state.leadin_z;
+          if (leadZ !== null && Math.abs(z1 - leadZ) <= 1e-4) {
+            /* air lead-in block that keeps the pre-entry height — skip for z_max */
+          } else {
+            if (leadZ !== null && z1 < leadZ - 1e-4) state.leadin_z = null;
+            if (state.xy_z_max === null || z1 > state.xy_z_max) state.xy_z_max = z1;
+          }
+        } else {
+          // first pure vertical cut that came down within 2 mm of a rapid is a lead-in candidate
+          if (!state.last_cut && mot === 1 && state.last_rapid_z !== null &&
+              (state.last_rapid_z - z1) > 0.0 && (state.last_rapid_z - z1) <= LEADIN_MAX_DROP_MM) {
+            state.leadin_z = z1;
+          } else if (state.leadin_z !== null && z1 < state.leadin_z - 1e-4) {
+            state.leadin_z = null;
+          }
+        }
+      }
+      state.x = x1; state.y = y1; state.z = z1;
+      state.last_cut = ((mot === 1 || mot === 2 || mot === 3) && !setupZ);
+    }
+    return false;
+  }
+
+  /* ── tool number detection ── */
+  function detectTNumber(lines, scan) {
+    scan = scan || 40;
+    const head = lines.slice(0, scan);
+    for (const ln of head) {
+      const code = codeOnly(ln).toUpperCase();
+      const m = /(?<![A-Z])M0?6\s*T0*(\d+)|(?<![A-Z])T0*(\d+)\s*M0?6/.exec(code);
+      if (m) return parseInt(m[1] || m[2], 10);
+    }
+    for (const ln of head) {
+      const code = codeOnly(ln).toUpperCase();
+      const m = /(?<![A-Z])T0*(\d+)/.exec(code);
+      if (m) return parseInt(m[1], 10);
+    }
+    return null;
+  }
+  function detectHNumber(lines, scan) {
+    scan = scan || 120;
+    const head = lines.slice(0, scan);
+    for (const ln of head) {
+      const code = codeOnly(ln).toUpperCase();
+      if (/(?<![A-Z])G4[34](?![0-9])/.test(code)) {
+        const m = /(?<![A-Z])H0*(\d+)/.exec(code);
+        if (m && parseInt(m[1], 10) > 0) return parseInt(m[1], 10);
+      }
+    }
+    for (const ln of head) {
+      const code = codeOnly(ln).toUpperCase();
+      const m = /(?<![A-Z])H0*(\d+)/.exec(code);
+      if (m && parseInt(m[1], 10) > 0) return parseInt(m[1], 10);
+    }
+    return null;
+  }
+
+  /* ── tool name from header comments ── */
+  function normalizeToolName(text) { return String(text || '').replace(/\s+/g, '').trim().toUpperCase(); }
+  function addToolNameVariants(raw, out) {
+    raw = String(raw || '').trim();
+    if (raw.startsWith('(') && raw.endsWith(')')) raw = raw.slice(1, -1).trim();
+    if (!raw) return;
+    const norm = normalizeToolName(raw);
+    if (!norm) return;
+    out.add(norm);
+    const base = norm.replace(/\(\d+\)$/, '');
+    if (base && base !== norm) out.add(base);
+    for (const part of norm.split(/[()\/]/)) {
+      if (part && part !== norm && /[A-Za-z]/.test(part)) out.add(part);
+    }
+  }
+  function extractToolNames(lines) {
+    for (const ln of lines) {
+      const m = TOOL_TAG_RE.exec(String(ln));
+      if (m) {
+        const names = new Set();
+        addToolNameVariants(m[1], names);
+        if (names.size) return names;
+      }
+    }
+    for (const ln of lines.slice(0, 20)) {
+      const comments = String(ln).match(COMMENT_RE);
+      if (!comments) continue;
+      const names = new Set();
+      for (const cm of comments) {
+        const inner = cm.replace(/^[()\s]+|[()\s]+$/g, '');
+        TOOL_NAME_TOKEN_RE.lastIndex = 0;
+        let tok;
+        while ((tok = TOOL_NAME_TOKEN_RE.exec(inner)) !== null) {
+          const up = tok[0].toUpperCase().replace(/^[._-]+|[._-]+$/g, '');
+          if (!up || !/\d/.test(up)) continue;
+          if (/^(?:O|G|M|T|H|S|N)\d+$/.test(up)) continue;
+          addToolNameVariants(up, names);
+        }
+      }
+      if (names.size) return names;
+    }
+    return new Set();
+  }
+  function extractToolHeaderName(lines) {
+    for (const ln of lines.slice(0, 80)) {
+      const m = TOOL_TAG_RE.exec(String(ln));
+      if (!m) continue;
+      const raw = String(m[1] || '').trim();
+      const inner = /\(([^()]+)\)/.exec(raw);
+      if (inner && /\d/.test(inner[1])) return inner[1].trim();
+      if (raw) return raw;
+    }
+    const names = extractToolNames(lines);
+    if (names.size) {
+      return Array.from(names).sort((a, b) => (a.length - b.length) || (a < b ? -1 : a > b ? 1 : 0))[0];
+    }
+    return '';
+  }
+
+  /* ── tool meta (D / R / S) ── */
+  function normMetaNumber(text) {
+    text = String(text || '').trim();
+    if (!text) return null;
+    let sign = '';
+    if (text[0] === '+' || text[0] === '-') {
+      if (text[0] === '-') sign = '-';
+      text = text.slice(1).trim();
+    }
+    if (text.startsWith('.')) text = '0' + text;
+    if (text.endsWith('.')) text = text.slice(0, -1);
+    if (text.includes('.')) {
+      const idx = text.indexOf('.');
+      let whole = text.slice(0, idx);
+      let frac = text.slice(idx + 1).replace(/0+$/, '') || '0';
+      text = whole + '.' + frac;
+    }
+    if (!text) return null;
+    if (sign === '-' && /^[0.]+$/.test(text)) sign = '';
+    return sign + text;
+  }
+  function commentChunksFromLines(lines) {
+    const chunks = [];
+    for (const ln of lines || []) {
+      const s = String(ln);
+      let depth = 0, start = null;
+      for (let i = 0; i < s.length; i++) {
+        const ch = s[i];
+        if (ch === '(') { if (depth === 0) start = i + 1; depth++; }
+        else if (ch === ')' && depth > 0) {
+          depth--;
+          if (depth === 0 && start !== null) { chunks.push(s.slice(start, i)); start = null; }
+        } else if (ch === ';' && depth === 0) { chunks.push(s.slice(i + 1)); break; }
+      }
+      if (depth > 0 && start !== null) chunks.push(s.slice(start));
+    }
+    return chunks;
+  }
+  function parseToolMetaFromLines(lines) {
+    const chunks = commentChunksFromLines(lines);
+    const commentText = chunks.join(' ');
+    let d = null, r = null, s = null;
+    for (const rx of META_D_PATTERNS) {
+      const m = rx.exec(commentText);
+      if (m) { d = normMetaNumber(m[1]); break; }
+    }
+    for (const rx of META_R_PATTERNS) {
+      const m = rx.exec(commentText);
+      if (m) { r = normMetaNumber(m[1]); break; }
+    }
+    const codes = lines.map(ln => codeOnlyEx(ln));
+    for (const c of codes) {
+      if (SPINDLE_CMD_RE.test(c)) {
+        const m = SPINDLE_WORD_RE.exec(c);
+        if (m) { s = normMetaNumber(m[1]); break; }
+      }
+    }
+    if (s === null) {
+      for (const c of codes) {
+        if (/(?<![A-Z])G6[5-9]|(?<![A-Z])M9[89]/.test(c.toUpperCase())) continue;
+        const m = SPINDLE_WORD_RE.exec(c);
+        if (m) { s = normMetaNumber(m[1]); break; }
+      }
+    }
+    return { d, r, s };
+  }
+
+  /* ── work offset (G54~G59 / G54.1 Pn) from code ── */
+  function findOffset(lines) {
+    for (const ln of lines) {
+      const c = codeOnly(ln).toUpperCase();
+      const m = OFFSET_RE.exec(c);
+      if (m) {
+        let off = m[0].toUpperCase().replace(/\s+/g, '');
+        const ext = /^G54\.1P(\d+)$/.exec(off);
+        if (ext) off = 'G54.1 P' + ext[1];
+        return off;
+      }
+    }
+    return null;
+  }
+
+  /* ── minimum tool length (exact NC Ally formula — single 5 mm round-up) ── */
+  function round6(v) { return Math.round(v * 1e6) / 1e6; }
+  function toolMinLengthRecommended(minLengthMm) {
+    if (minLengthMm === null || minLengthMm === undefined) return null;
+    const v = Number(minLengthMm);
+    if (!Number.isFinite(v)) return null;
+    const step = MIN_LENGTH_STEP_MM;
+    return Math.ceil(round6(v + MIN_LENGTH_EXTRA_MM - 1e-9) / step) * step;
+  }
+
+  /* ── arc interpolation / length (G17/G18/G19, I/J/K/R, full circle) ── */
+  function arcLengthPlane(x0, y0, z0, x1, y1, z1, cu, cv, cw, plane) {
+    let u0, v0, u1, v1, axis;
+    if (plane === 18) { u0 = z0; v0 = x0; u1 = z1; v1 = x1; axis = y1 - y0; }
+    else if (plane === 19) { u0 = y0; v0 = z0; u1 = y1; v1 = z1; axis = x1 - x0; }
+    else { u0 = x0; v0 = y0; u1 = x1; v1 = y1; axis = z1 - z0; }
+    const r0 = Math.hypot(u0 - cu, v0 - cv);
+    const r1 = Math.hypot(u1 - cu, v1 - cv);
+    if (r0 < 1e-6) return Math.sqrt((x1 - x0) ** 2 + (y1 - y0) ** 2 + (z1 - z0) ** 2);
+    const a0 = Math.atan2(v0 - cv, u0 - cu);
+    let da;
+    if (Math.hypot(u1 - u0, v1 - v0) < 1e-9) da = cw ? -2.0 * Math.PI : 2.0 * Math.PI;
+    else {
+      const a1 = Math.atan2(v1 - cv, u1 - cu);
+      da = a1 - a0;
+      if (cw) { if (da >= 0) da -= 2.0 * Math.PI; }
+      else { if (da <= 0) da += 2.0 * Math.PI; }
+    }
+    const arcUv = Math.abs(da) * (r0 + r1) / 2.0;
+    return Math.hypot(arcUv, axis);
+  }
+  function arcPointsPlane(x0, y0, z0, x1, y1, z1, cu, cv, cw, plane) {
+    let u0, v0, u1, v1;
+    if (plane === 18) { u0 = z0; v0 = x0; u1 = z1; v1 = x1; }
+    else if (plane === 19) { u0 = y0; v0 = z0; u1 = y1; v1 = z1; }
+    else { u0 = x0; v0 = y0; u1 = x1; v1 = y1; }
+    const r0 = Math.hypot(u0 - cu, v0 - cv);
+    const r1 = Math.hypot(u1 - cu, v1 - cv);
+    if (r0 < 1e-6) return [x0, y0, z0, x1, y1, z1];
+    const a0 = Math.atan2(v0 - cv, u0 - cu);
+    let da;
+    if (Math.hypot(u1 - u0, v1 - v0) < 1e-9) da = cw ? -2.0 * Math.PI : 2.0 * Math.PI;
+    else {
+      const a1 = Math.atan2(v1 - cv, u1 - cu);
+      da = a1 - a0;
+      if (cw) { if (da >= 0) da -= 2.0 * Math.PI; }
+      else { if (da <= 0) da += 2.0 * Math.PI; }
+    }
+    const n = Math.max(8, Math.min(72, Math.floor(Math.abs(da) / (Math.PI / 36)) + 1));
+    const out = [];
+    for (let k = 0; k <= n; k++) {
+      const t = k / n;
+      const ang = a0 + da * t;
+      const r = r0 + (r1 - r0) * t;
+      const u = cu + r * Math.cos(ang);
+      const v = cv + r * Math.sin(ang);
+      if (plane === 18) out.push(v, y0 + (y1 - y0) * t, u);
+      else if (plane === 19) out.push(x0 + (x1 - x0) * t, u, v);
+      else out.push(u, v, z0 + (z1 - z0) * t);
+    }
+    return out;
+  }
+
+  /* ── full motion trace with segments (flat [x,y,z, x,y,z, ...] points) ── */
+  function newTraceState() {
+    return { x: 0.0, y: 0.0, z: 0.0, motion: 0, abs: true, plane: 17, feed: null, tool: null, m6: 0, z_known: false, last_cut: false };
+  }
+  function newTraceOut() {
+    return { blocks: [], cutMm: 0.0, rapidMm: 0.0, cutSec: 0.0, rapidSec: 0.0, m6: 0, timeSec: 0.0 };
+  }
+  function traceLines(linesList, programs, depth, state, out) {
+    if (depth > 4) return state;
+    for (const ln of linesList) {
+      const code = codeOnly(ln).trim().toUpperCase();
+      if (!code || code === '%') continue;
+      const words = wordList(code);
+      if (!words.length) continue;
+      const gCodes = [], mCodes = [];
+      const vals = {};
+      for (const [c, v] of words) {
+        if (c === 'G') gCodes.push(Math.abs(v - Math.round(v)) < 1e-6 ? Math.round(v) : v);
+        else if (c === 'M') mCodes.push(Math.round(v));
+        else if (c === 'X' || c === 'Y' || c === 'Z' || c === 'I' || c === 'J' || c === 'K' || c === 'R' || c === 'P') vals[c] = v;
+      }
+      if (mCodes.includes(6)) { state.m6 += 1; state.last_cut = false; }
+      for (const [c, v] of words) if (c === 'T' && v > 0) state.tool = Math.round(v);
+      for (const [c, v] of words) if (c === 'F' && v > 0) state.feed = v;
+      if (mCodes.includes(99)) return state;
+      if ((mCodes.includes(98) || mCodes.includes(198)) && 'P' in vals) {
+        const subId = Math.round(vals.P);
+        if (programs.has(subId)) traceLines(programs.get(subId), programs, depth + 1, state, out);
+        state.last_cut = false;
+        continue;
+      }
+      if (gCodes.includes(28) || gCodes.includes(53)) { state.last_cut = false; continue; }
+      if (gCodes.includes(90)) state.abs = true;
+      if (gCodes.includes(91)) state.abs = false;
+      if (gCodes.includes(17)) state.plane = 17;
+      else if (gCodes.includes(18)) state.plane = 18;
+      else if (gCodes.includes(19)) state.plane = 19;
+      for (const g of gCodes) if (g === 0 || g === 1 || g === 2 || g === 3) state.motion = g;
+
+      const hasAxis = ('X' in vals || 'Y' in vals || 'Z' in vals);
+      const fullCircleOnly = (!hasAxis && (state.motion === 2 || state.motion === 3) &&
+        ('I' in vals || 'J' in vals || 'K' in vals));
+      if (!hasAxis && !fullCircleOnly) continue;
+      if ('Z' in vals) state.z_known = true;
+      const zValid = !!state.z_known;
+      const prevCut = !!state.last_cut;
+      const setupZ = gCodes.includes(43);
+
+      const x0 = state.x, y0 = state.y, z0 = state.z;
+      let x1, y1, z1;
+      if (state.abs) {
+        x1 = ('X' in vals) ? vals.X : x0;
+        y1 = ('Y' in vals) ? vals.Y : y0;
+        z1 = ('Z' in vals) ? vals.Z : z0;
+      } else {
+        x1 = x0 + (('X' in vals) ? vals.X : 0.0);
+        y1 = y0 + (('Y' in vals) ? vals.Y : 0.0);
+        z1 = z0 + (('Z' in vals) ? vals.Z : 0.0);
+      }
+      const mot = state.motion;
+      const plane = state.plane;
+      let length = null;
+      let arcZPts = null;
+      let geomPts = null;
+
+      if (mot === 0 || mot === 1) {
+        length = Math.hypot(x1 - x0, y1 - y0, z1 - z0);
+        geomPts = [x0, y0, z0, x1, y1, z1];
+      } else {
+        const cw = (mot === 2);
+        if (plane === 17 && ('I' in vals || 'J' in vals)) {
+          const cx = x0 + (('I' in vals) ? vals.I : 0.0);
+          const cy = y0 + (('J' in vals) ? vals.J : 0.0);
+          length = arcLengthPlane(x0, y0, z0, x1, y1, z1, cx, cy, cw, 17);
+          geomPts = arcPointsPlane(x0, y0, z0, x1, y1, z1, cx, cy, cw, 17);
+        } else if (plane === 18 && ('I' in vals || 'K' in vals)) {
+          const cu = z0 + (('K' in vals) ? vals.K : 0.0);
+          const cv = x0 + (('I' in vals) ? vals.I : 0.0);
+          length = arcLengthPlane(x0, y0, z0, x1, y1, z1, cu, cv, cw, 18);
+          geomPts = arcPointsPlane(x0, y0, z0, x1, y1, z1, cu, cv, cw, 18);
+          arcZPts = [];
+          for (let k = 5; k < geomPts.length; k += 3) arcZPts.push(geomPts[k]);
+        } else if (plane === 19 && ('J' in vals || 'K' in vals)) {
+          const cu = y0 + (('J' in vals) ? vals.J : 0.0);
+          const cv = z0 + (('K' in vals) ? vals.K : 0.0);
+          length = arcLengthPlane(x0, y0, z0, x1, y1, z1, cu, cv, cw, 19);
+          geomPts = arcPointsPlane(x0, y0, z0, x1, y1, z1, cu, cv, cw, 19);
+          arcZPts = [];
+          for (let k = 5; k < geomPts.length; k += 3) arcZPts.push(geomPts[k]);
+        } else if (plane === 17 && 'R' in vals) {
+          const r = vals.R;
+          const dx = x1 - x0, dy = y1 - y0;
+          const d = Math.hypot(dx, dy);
+          if (d > 1e-6 && Math.abs(r) >= d / 2.0 - 1e-6) {
+            const hgt = Math.sqrt(Math.max(0.0, r * r - (d / 2.0) ** 2));
+            const mx = (x0 + x1) / 2.0, my = (y0 + y1) / 2.0;
+            const ux = -dy / d, uy = dx / d;
+            const sign = ((!cw && r > 0) || (cw && r < 0)) ? 1.0 : -1.0;
+            const cx = mx + sign * hgt * ux, cy = my + sign * hgt * uy;
+            length = arcLengthPlane(x0, y0, z0, x1, y1, z1, cx, cy, cw, 17);
+            geomPts = arcPointsPlane(x0, y0, z0, x1, y1, z1, cx, cy, cw, 17);
+          } else if (fullCircleOnly) {
+            continue;
+          } else {
+            length = Math.hypot(x1 - x0, y1 - y0, z1 - z0);
+            geomPts = [x0, y0, z0, x1, y1, z1];
+          }
+        } else {
+          if (fullCircleOnly) continue;
+          length = Math.hypot(x1 - x0, y1 - y0, z1 - z0);
+          geomPts = [x0, y0, z0, x1, y1, z1];
+        }
+      }
+
+      let zlo = null, zhi = null;
+      if ((mot === 1 || mot === 2 || mot === 3) && zValid && !setupZ) {
+        let lo = z1, hi = z1;
+        if (arcZPts) for (const zz of arcZPts) { if (zz < lo) lo = zz; if (zz > hi) hi = zz; }
+        if (prevCut) { if (z0 < lo) lo = z0; if (z0 > hi) hi = z0; }
+        zlo = lo; zhi = hi;
+      }
+
+      const cut = (mot === 1 || mot === 2 || mot === 3);
+      if (length === null || !Number.isFinite(length)) length = 0.0;
+      out.blocks.push({
+        mot: mot, cut: cut, length: length,
+        feed: cut ? state.feed : null,
+        tool: state.tool,
+        pts: geomPts || [x0, y0, z0, x1, y1, z1],
+        zlo: zlo, zhi: zhi
+      });
+      if (cut) {
+        out.cutMm += length;
+        const f = (state.feed !== null && state.feed > 0) ? state.feed : FEED_FALLBACK_MM_PER_MIN;
+        out.cutSec += length / f * 60.0;
+      } else {
+        out.rapidMm += length;
+      }
+      state.x = x1; state.y = y1; state.z = z1;
+      state.last_cut = (cut && !setupZ);
+    }
+    return state;
+  }
+  function traceMotion(lines) {
+    const { mainLines, programs } = parseNcProgramsForTrace(lines || []);
+    const entry = entryLinesFor(mainLines, programs);
+    const state = newTraceState();
+    const out = newTraceOut();
+    traceLines(entry, programs, 0, state, out);
+    let st = state, res = out;
+    if (!out.blocks.length && programs.size) {
+      // entry program had no motion → trace main + all sub programs (parse_gcode_segments fallback)
+      const allSubs = [];
+      for (const pl of programs.values()) for (const l of pl) allSubs.push(l);
+      st = newTraceState();
+      res = newTraceOut();
+      traceLines(mainLines.concat(allSubs), programs, 0, st, res);
+    }
+    res.m6 = st.m6;
+    res.rapidSec = res.rapidMm / RAPID_MM_PER_MIN * 60.0;
+    res.timeSec = res.cutSec + res.rapidSec + res.m6 * ATC_SEC;
+    return res;
+  }
+
+  function formatMachiningTime(seconds) {
+    let total = Math.round(Number(seconds) || 0);
+    if (!Number.isFinite(total) || total < 0) total = 0;
+    const h = Math.floor(total / 3600);
+    const m = Math.floor((total % 3600) / 60);
+    const s = total % 60;
+    return h + ':' + String(m).padStart(2, '0') + ':' + String(s).padStart(2, '0');
+  }
+
+  /* ── per-file analysis ── */
+  function analyzeText(name, text, size) {
+    const lines = splitLines(text);
+    const t = detectTNumber(lines);
+    const h = detectHNumber(lines);
+    const toolNo = (t !== null) ? t : h;
+    const meta = parseToolMetaFromLines(lines);
+    const zr = scanNcCutZRange(lines);
+    const trace = traceMotion(lines);
+    return {
+      name: name, size: size || 0, lineCount: lines.length,
+      offset: findOffset(lines),
+      t: t, h: h, toolNo: toolNo, fromH: (t === null && h !== null),
+      nameHint: extractToolHeaderName(lines),
+      dia: (meta.d !== null && meta.d !== undefined) ? String(meta.d) : '',
+      r: (meta.r !== null && meta.r !== undefined) ? String(meta.r) : '',
+      spindle: (meta.s !== null && meta.s !== undefined) ? String(meta.s) : '',
+      zMin: zr[0], zMax: zr[1],
+      trace: trace
+    };
+  }
+
+  /* ── TOOL LIST merge (same rules as merge_tool_list_entries + tool_min_length_recommended) ── */
+  function buildToolList(files, manualZTop) {
+    const list = files || [];
+    let autoTop = null;
+    for (const f of list) {
+      if (f.zMax !== null && f.zMax !== undefined && (autoTop === null || f.zMax > autoTop)) autoTop = f.zMax;
+    }
+    let zTop = autoTop;
+    let isManual = false;
+    if (manualZTop !== null && manualZTop !== undefined && String(manualZTop).trim() !== '') {
+      const v = Number(String(manualZTop).trim());
+      if (Number.isFinite(v)) { zTop = v; isManual = true; }
+    }
+    const entries = list.map(f => {
+      let depth = null, rec = null;
+      if (zTop !== null && f.zMin !== null && f.zMin !== undefined) {
+        depth = Math.max(0.0, zTop - f.zMin);
+        rec = toolMinLengthRecommended(depth + CLEARANCE_MM);
+      }
+      return {
+        file: f, toolNo: (f.toolNo !== null && f.toolNo !== undefined && f.toolNo > 0) ? f.toolNo : null,
+        name: f.nameHint || '', dia: f.dia || '', r: f.r || '',
+        rec: rec, depth: depth, zMin: f.zMin, zMax: f.zMax
+      };
+    });
+    const groups = new Map();
+    const order = [];
+    for (const e of entries) {
+      const key = e.toolNo;
+      if (!groups.has(key)) { groups.set(key, []); order.push(key); }
+      groups.get(key).push(e);
+    }
+    const rows = [];
+    for (const key of order) {
+      const items = groups.get(key);
+      // representative = item with longest rec (first max wins), like NC Ally
+      let rep = null;
+      for (const e of items) {
+        if (e.rec === null) continue;
+        if (rep === null || e.rec > rep.rec) rep = e;
+      }
+      let name = '', dia = '', r = '';
+      if (rep) { name = rep.name || ''; dia = rep.dia || ''; r = rep.r || ''; }
+      if (!name && !dia && !r) {
+        for (const e of items) {
+          if (!name && e.name) name = e.name;
+          if (!dia && e.dia) dia = e.dia;
+          if (!r && e.r) r = e.r;
+        }
+      }
+      let zMin = null, zMax = null;
+      for (const e of items) {
+        if (e.zMin !== null && e.zMin !== undefined && (zMin === null || e.zMin < zMin)) zMin = e.zMin;
+        if (e.zMax !== null && e.zMax !== undefined && (zMax === null || e.zMax > zMax)) zMax = e.zMax;
+      }
+      const depth = (zTop !== null && zMin !== null) ? Math.max(0.0, zTop - zMin) : null;
+      const rec = (depth !== null) ? toolMinLengthRecommended(depth + CLEARANCE_MM) : null;
+      const fileNames = [], offsets = [];
+      for (const e of items) {
+        const fn = e.file.name || '';
+        if (fn && !fileNames.includes(fn)) fileNames.push(fn);
+        const off = e.file.offset || '';
+        if (off && !offsets.includes(off)) offsets.push(off);
+      }
+      rows.push({
+        key: (key !== null) ? ('T' + String(key).padStart(2, '0')) : 'T–',
+        toolNo: key,
+        name: name, dia: dia, r: r,
+        zMin: zMin, zMax: zMax, depth: depth, rec: rec,
+        files: fileNames, offsets: offsets,
+        fromH: items.some(e => !!e.file.fromH)
+      });
+    }
+    rows.sort((a, b) => {
+      const an = (a.toolNo === null) ? 1 : 0, bn = (b.toolNo === null) ? 1 : 0;
+      if (an !== bn) return an - bn;
+      return (a.toolNo || 0) - (b.toolNo || 0);
+    });
+    return { rows: rows, zTop: zTop, zTopAuto: autoTop, zTopManual: isManual, clearance: CLEARANCE_MM };
+  }
+
+  /* ── built-in realistic demo sample (3 FANUC mold files: G54 rough / G55 semi / G56 finish) ── */
+  function _f3(v) { return Number(v).toFixed(3); }
+  function _roundedRectLines(a, b, rc, ccw, feed) {
+    const out = [];
+    const arc = ccw ? 'G03' : 'G02';
+    const F = feed ? (' F' + feed) : '';
+    if (!ccw) {
+      // start at (a-rc, -b) — clockwise (climb) path
+      out.push('G01 X' + _f3(-(a - rc)) + ' Y' + _f3(-b) + F);
+      out.push(arc + ' X' + _f3(-a) + ' Y' + _f3(-(b - rc)) + ' I0 J' + _f3(rc));
+      out.push('G01 X' + _f3(-a) + ' Y' + _f3(b - rc));
+      out.push(arc + ' X' + _f3(-(a - rc)) + ' Y' + _f3(b) + ' I' + _f3(rc) + ' J0');
+      out.push('G01 X' + _f3(a - rc) + ' Y' + _f3(b));
+      out.push(arc + ' X' + _f3(a) + ' Y' + _f3(b - rc) + ' I0 J' + _f3(-rc));
+      out.push('G01 X' + _f3(a) + ' Y' + _f3(-(b - rc)));
+      out.push(arc + ' X' + _f3(a - rc) + ' Y' + _f3(-b) + ' I' + _f3(-rc) + ' J0');
+    } else {
+      // start at (-(a-rc), -b) — counter-clockwise path
+      out.push('G01 X' + _f3(a - rc) + ' Y' + _f3(-b) + F);
+      out.push(arc + ' X' + _f3(a) + ' Y' + _f3(-(b - rc)) + ' I0 J' + _f3(rc));
+      out.push('G01 X' + _f3(a) + ' Y' + _f3(b - rc));
+      out.push(arc + ' X' + _f3(a - rc) + ' Y' + _f3(b) + ' I' + _f3(-rc) + ' J0');
+      out.push('G01 X' + _f3(-(a - rc)) + ' Y' + _f3(b));
+      out.push(arc + ' X' + _f3(-a) + ' Y' + _f3(b - rc) + ' I0 J' + _f3(-rc));
+      out.push('G01 X' + _f3(-a) + ' Y' + _f3(-(b - rc)));
+      out.push(arc + ' X' + _f3(-(a - rc)) + ' Y' + _f3(-b) + ' I' + _f3(rc) + ' J0');
+    }
+    return out;
+  }
+  function buildSampleFiles() {
+    // ── O0101 · G54 · T05 F13R2.5 roughing — z_min -16.0, xy z_max 0.0 ──
+    const L1 = [
+      '%',
+      '(TOOL:F13R2.5 DIA:13. CORNER-R:2.5)',
+      '(DAEMISAM MOLD ROUGHING - G54 - T05)',
+      'G90 G80 G00 G17 G40 G49 G21',
+      'M6 T05', 'M200', 'G5.1Q1R8', 'G43 H05', 'M03 S4800', 'G54',
+      'G00 X0.0 Y0.0', 'Z100.', 'X28.000 Y-28.000', 'Z1.000', 'M08',
+      'G01 Z0.020 F700',
+      'G01 X28.000 Y-28.000 Z0.000 F1200'
+    ];
+    for (let i = 0; i < 9; i++) {
+      const z = -2.0 * i;
+      if (i > 0) {
+        L1.push('G01 Z' + _f3(z) + ' F700');
+        L1.push('G01 X28.000 Y-28.000 Z' + _f3(z) + ' F1200');
+      }
+      for (const ln of _roundedRectLines(38, 28, 10, false, '1200')) L1.push(ln);
+      L1.push('G01 X18.000 Y-14.000 F1200');
+      for (const ln of _roundedRectLines(24, 14, 6, false, null)) L1.push(ln);
+    }
+    L1.push('G00 Z50.000', 'M09', 'M05', 'G91 G28 Z0.', 'G90', 'M30', '%');
+
+    // ── O0102 · G55 · T09 F21R4 semi-finishing — z_min -9.5, xy z_max 0.0 ──
+    const L2 = [
+      '%',
+      '(TOOL:F21R4 DIA:21. CORNER-R:4.)',
+      '(DAEMISAM MOLD SEMI-FINISH - G55 - T09)',
+      'G90 G80 G00 G17 G40 G49 G21',
+      'M6 T09', 'M200', 'G5.1Q1R8', 'G43 H09', 'M03 S3200', 'G55',
+      'G00 X0.0 Y0.0', 'Z100.', 'X-26.000 Y-24.000', 'Z1.000', 'M08',
+      'G01 Z0.020 F600',
+      'G01 X-26.000 Y-24.000 Z0.000 F1000'
+    ];
+    const lv2 = [[34, 24, 8, 0.0], [33.5, 23.5, 8, -3.0], [33, 23, 8, -6.2], [33, 23, 8, -9.5]];
+    for (let k = 0; k < lv2.length; k++) {
+      const a = lv2[k][0], b = lv2[k][1], rc = lv2[k][2], z = lv2[k][3];
+      if (k > 0) {
+        L2.push('G01 Z' + _f3(z) + ' F700');
+        L2.push('G01 X' + _f3(-(a - rc)) + ' Y' + _f3(-b) + ' Z' + _f3(z) + ' F1000');
+      }
+      for (const ln of _roundedRectLines(a, b, rc, true, k === 0 ? '1000' : null)) L2.push(ln);
+    }
+    L2.push('G00 Z50.000', 'M09', 'M05', 'G91 G28 Z0.', 'G90', 'M30', '%');
+
+    // ── O0103 · G56 · T12 B6 ball finishing — vertical G01 air plunge at Z10.428 (must NOT become z_max!)
+    //    xy z_max = -0.01, z_min = -12.0 ──
+    const L3 = [
+      '%',
+      '(TOOL:B6 DIA:6. CORNER-R:3.)',
+      '(DAEMISAM MOLD FINISHING - G56 - T12)',
+      'G90 G80 G00 G17 G40 G49 G21',
+      'M6 T12', 'M200', 'G5.1Q1R8', 'G43 H12', 'M03 S6500', 'G56',
+      'G00 X0.0 Y0.0', 'Z100.', 'X38.343 Y1.513', 'Z11.428', 'M08',
+      'G01 Z10.428 F1500',
+      'Z-0.010',
+      'G03 X37.257 Y0.045 I0.414 J-1.442',
+      'G01 X-24.000 Y-26.000 Z-0.010 F1500'
+    ];
+    for (const ln of _roundedRectLines(36, 26, 12, true, '1500')) L3.push(ln);
+    const lv3 = [
+      [33, 23, 10, -1.5], [30, 20, 9, -3.0], [27, 17, 8, -4.5], [24, 14, 7, -6.0],
+      [21, 12, 6, -7.5], [18, 10, 5, -9.0], [15, 8, 4, -10.5], [12, 6, 3, -12.0]
+    ];
+    for (const [a, b, rc, z] of lv3) {
+      L3.push('G01 X' + _f3(-(a - rc)) + ' Y' + _f3(-b) + ' Z' + _f3(z) + ' F1500');
+      for (const ln of _roundedRectLines(a, b, rc, true, null)) L3.push(ln);
+    }
+    // full-circle boss passes (G03 / G02 360°) at Z-12.0
+    L3.push('G01 X3.000 Y0.000 Z-12.000 F1200');
+    L3.push('G03 X3.000 Y0.000 I-3.000 J0.000 F1200');
+    L3.push('G01 X4.000 Y0.000');
+    L3.push('G02 X4.000 Y0.000 I-4.000 J0.000');
+    L3.push('G00 Z50.000', 'M09', 'M05', 'G91 G28 Z0.', 'G90', 'M30', '%');
+
+    return [
+      { name: 'O0101_G54_T05_F13R2.5_Rough.nc', text: L1.join('\r\n') },
+      { name: 'O0102_G55_T09_F21R4_Semi.nc', text: L2.join('\r\n') },
+      { name: 'O0103_G56_T12_B6_Finish.nc', text: L3.join('\r\n') }
+    ];
+  }
+
+  return {
+    FEED_FALLBACK_MM_PER_MIN, RAPID_MM_PER_MIN, ATC_SEC, CLEARANCE_MM,
+    splitLines, codeOnly, wordList,
+    parseNcProgramsForTrace, scanNcCutZRange,
+    detectTNumber, detectHNumber, extractToolHeaderName, extractToolNames,
+    parseToolMetaFromLines, findOffset,
+    toolMinLengthRecommended, normMetaNumber,
+    arcLengthPlane, arcPointsPlane, traceMotion, formatMachiningTime,
+    analyzeText, buildToolList, buildSampleFiles
+  };
+})();
+if (typeof window !== 'undefined') window.NCP = NCP;
+if (typeof module !== 'undefined' && module.exports) module.exports = NCP;
+/* ==NC_PARSER_END== */
+</script>
+
+<script>
+/* =====================================================================
+   NC Ally Web — application layer (vanilla JS, zero dependencies)
+   ===================================================================== */
+(function () {
+  'use strict';
+  if (typeof document === 'undefined') return;
+
+  const $ = (sel) => document.querySelector(sel);
+
+  /* ── i18n ── */
+  const I18N = {
+    ko: {
+      subtitle: 'MCT 공구 최소 기장 · TOOL LIST · 1px 공구경로 미리보기',
+      piReady: 'Pi SDK 연결됨', piBrowser: '일반 브라우저 모드',
+      dropTitle: 'NC 파일을 여기로 끌어다 놓거나',
+      dropSub: '.nc · .tap · .cnc · .txt · .gcode · .min — UTF-8 / EUC-KR(CP949) 자동 인식 · 여러 파일 동시에',
+      btnPick: 'NC 파일 선택', btnSample: '샘플 파일 불러오기', btnClear: '전체 비우기',
+      filesTitle: '작업 파일', fileCount: '{n}개', offsetNone: '좌표계 없음',
+      linesUnit: '{n}줄', viaH: 'H로 인식', noTool: '공구 미인식', remove: '제거',
+      canvasTitle: '공구경로 미리보기', btnResetView: '초기화',
+      chkRapid: 'G00 급이송', chkCut: 'G01~G03 절삭', toolFilter: '공구 필터', allTools: '전체 공구',
+      zoomIn: '확대', zoomOut: '축소',
+      statLines: '총 줄 수', statCut: '절삭 거리', statRapid: '급이송 거리', statTime: '예상 시간', statTools: '공구 수',
+      emptyCanvas: 'NC 파일을 불러오거나 샘플 파일 불러오기를 누르세요',
+      emptyCanvasSub: 'G00 급이송은 하늘색, G01~G03 절삭은 빨간색 1px 선으로 표시됩니다',
+      stockTopLabel: '소재 상단 Z (mm):', stockTopPhAuto: '자동',
+      stockTopTitle: '비우면 자동 — XY 이동이 있는 절삭 블록의 최고 Z',
+      stockTopNoteAuto: '소재 상단 Z: {v} mm (자동 · XY 실제 절삭 최고점)',
+      stockTopNoteManual: '소재 상단 Z: {v} mm (직접 입력)',
+      btnPrint: 'A4 인쇄하기', btnCsv: 'CSV 저장',
+      thT: 'T번호', thTool: '공구명 (Ø / R)', thZmax: '최고점 Z', thZmin: '최저점 Z',
+      thDepth: '가공 깊이', thMinlen: '필요 최소 기장', thMinlenSub: '(mm 이상)', thCheck: '물림 확인',
+      note1: '※ 필요 최소 기장 = (전체 가공깊이 + 여유 5mm)를 5mm 단위로 1회 올림 — NC Ally와 같은 공식 (예: 4.5 → 10 mm 이상, 16.0 → 25 mm 이상). 같은 T번호가 여러 파일에 걸리면 가장 긴 값.',
+      note2: '※ 최고점 Z 는 XY 이동이 있는 절삭 블록(G01~G03)의 Z 만 사용 — G00 급이송과 수직 허공 G01 진입(예: Z10.43)은 제외. 최저점 Z 는 절삭 블록의 가장 낮은 Z.',
+      note3: '※ 물림 확인 칸을 클릭하면 □ → ☑ 로 바뀝니다 (인쇄·CSV에 그대로 반영).',
+      minlenFmt: '{v} mm 이상', emptyTable: 'NC 파일을 불러오면 여기에 공구 목록이 표시됩니다.',
+      sampleLoaded: '샘플 NC 파일 3개를 불러왔습니다 (G54 황삭 · G55 중삭 · G56 정삭)',
+      sampleAlready: '샘플 파일은 이미 불러와 있습니다',
+      cleared: '모든 파일을 비웠습니다',
+      skipped: '{n}개 항목은 텍스트 NC가 아니어서 건너뛰었습니다',
+      readErr: '파일을 읽지 못했습니다: {name}', tooBig: '파일이 너무 큽니다(최대 40MB): {name}',
+      printGenerated: '생성 일시', workFiles: '작업 파일 {n}개', workFilesNone: '작업 파일 없음',
+      csvTool: '공구명', csvZmax: '최고점 Z (mm)', csvZmin: '최저점 Z (mm)', csvDepth: '가공 깊이 (mm)',
+      csvMinLen: '필요 최소 기장 (mm 이상)', csvCheck: '물림 확인', csvFiles: '파일', csvOffsets: '좌표계',
+      printPenNote: '물림 확인란의 □ 에 인쇄 후 펜으로 체크하세요.'
+    },
+    en: {
+      subtitle: 'MCT tool min length · TOOL LIST · 1px toolpath preview',
+      piReady: 'Pi SDK ready', piBrowser: 'Browser mode',
+      dropTitle: 'Drag & drop NC files here or',
+      dropSub: '.nc · .tap · .cnc · .txt · .gcode · .min — UTF-8 / EUC-KR(CP949) auto-detect · multiple files',
+      btnPick: 'Choose NC Files', btnSample: 'Load Sample', btnClear: 'Clear All',
+      filesTitle: 'Work Files', fileCount: '{n} files', offsetNone: 'No offset',
+      linesUnit: '{n} lines', viaH: 'via H', noTool: 'No tool', remove: 'Remove',
+      canvasTitle: 'Toolpath Preview', btnResetView: 'Reset',
+      chkRapid: 'G00 Rapid', chkCut: 'G01~G03 Cutting', toolFilter: 'Tool filter', allTools: 'All tools',
+      zoomIn: 'Zoom in', zoomOut: 'Zoom out',
+      statLines: 'Lines', statCut: 'Cutting', statRapid: 'Rapid', statTime: 'Est. Time', statTools: 'Tools',
+      emptyCanvas: 'Load NC files or press Load Sample',
+      emptyCanvasSub: 'G00 rapid is sky-blue, G01~G03 cutting is red — 1px lines',
+      stockTopLabel: 'Stock Top Z (mm):', stockTopPhAuto: 'auto',
+      stockTopTitle: 'Blank = auto — highest Z of cutting blocks with XY motion',
+      stockTopNoteAuto: 'Stock Top Z: {v} mm (auto · highest XY cut Z)',
+      stockTopNoteManual: 'Stock Top Z: {v} mm (manual)',
+      btnPrint: 'Print A4', btnCsv: 'Save CSV',
+      thT: 'T No.', thTool: 'Tool (Ø / R)', thZmax: 'Z Max', thZmin: 'Z Min',
+      thDepth: 'Cut Depth', thMinlen: 'Min. Length', thMinlenSub: '(mm +)', thCheck: 'Stick-out',
+      note1: '※ Min. Length = (total cut depth + 5 mm allowance) rounded up once to 5 mm steps — same formula as NC Ally (e.g. 4.5 → 10 mm, 16.0 → 25 mm). Same T across files takes the longest value.',
+      note2: '※ Z Max uses only cutting blocks (G01~G03) with XY motion — G00 rapid retracts and pure vertical air G01 plunges (e.g. Z10.43) are ignored. Z Min is the lowest cutting Z.',
+      note3: '※ Click the Stick-out box to toggle □ → ☑ (included in print & CSV).',
+      minlenFmt: '{v} mm+', emptyTable: 'Load NC files to see the tool list here.',
+      sampleLoaded: 'Loaded 3 sample NC files (G54 rough · G55 semi · G56 finish)',
+      sampleAlready: 'Sample files are already loaded',
+      cleared: 'Cleared all files',
+      skipped: 'Skipped {n} non-text NC item(s)',
+      readErr: 'Could not read file: {name}', tooBig: 'File too large (max 40 MB): {name}',
+      printGenerated: 'Generated', workFiles: 'Work files: {n}', workFilesNone: 'No work files',
+      csvTool: 'Tool name', csvZmax: 'Z Max (mm)', csvZmin: 'Z Min (mm)', csvDepth: 'Cut depth (mm)',
+      csvMinLen: 'Min length (mm +)', csvCheck: 'Stick-out check', csvFiles: 'Files', csvOffsets: 'Offsets',
+      printPenNote: 'Tick the □ Stick-out box with a pen after printing.'
+    }
+  };
+
+  const state = {
+    lang: 'ko',
+    files: [],
+    nextId: 1,
+    checks: {},
+    stockManual: null,
+    toolList: null,
+    toastTimer: null
+  };
+
+  function tx(key, vars) {
+    let s = (I18N[state.lang] && I18N[state.lang][key]) || (I18N.ko[key]) || key;
+    if (vars) for (const k of Object.keys(vars)) s = s.split('{' + k + '}').join(String(vars[k]));
+    return s;
+  }
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+  }
+  function f2(v) {
+    if (v === null || v === undefined || !Number.isFinite(Number(v))) return '-';
+    const n = Number(v);
+    const r = Math.round(n * 100) / 100;
+    return (Object.is(r, -0) ? 0 : r).toFixed(2);
+  }
+  function fmtInt(v) { return Number(v || 0).toLocaleString('en-US'); }
+  function fmtMm(v) {
+    if (!Number.isFinite(Number(v))) return '0.0';
+    return Number(v).toLocaleString('en-US', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+  }
+  function fmtTime(sec) { return NCP.formatMachiningTime(sec); }
+  function toolTextPlain(row) {
+    const parts = [];
+    if (row.dia) parts.push('Ø' + row.dia);
+    if (row.r) parts.push('R' + row.r);
+    const spec = parts.join(' / ');
+    if (row.name && spec) return row.name + '    (' + spec + ')';
+    if (row.name) return row.name;
+    if (spec) return spec;
+    return '-';
+  }
+  function toolTextHtml(row) {
+    const parts = [];
+    if (row.dia) parts.push('Ø' + esc(row.dia));
+    if (row.r) parts.push('R' + esc(row.r));
+    const spec = parts.join(' / ');
+    let out = '';
+    if (row.name) out += '<span class="tname">' + esc(row.name) + '</span>';
+    if (spec) out += '<span class="tspec">(' + spec + ')</span>';
+    return out || '-';
+  }
+  function minlenText(rec) {
+    if (rec === null || rec === undefined) return '-';
+    return tx('minlenFmt', { v: rec });
+  }
+
+  /* ── element refs ── */
+  const els = {
+    langKo: $('#langKo'), langEn: $('#langEn'), piPill: $('#piPill'), footPi: $('#footPi'),
+    dropzone: $('#dropzone'), btnPick: $('#btnPick'), btnSample: $('#btnSample'), btnClear: $('#btnClear'),
+    fileInput: $('#fileInput'), fileArea: $('#fileArea'), fileCount: $('#fileCount'), fileGroups: $('#fileGroups'),
+    btnTop: $('#btnTop'), btnFront: $('#btnFront'), btnIso: $('#btnIso'), btnResetView: $('#btnResetView'),
+    chkRapid: $('#chkRapid'), chkCut: $('#chkCut'), toolFilter: $('#toolFilter'),
+    btnZoomIn: $('#btnZoomIn'), btnZoomOut: $('#btnZoomOut'),
+    canvas: $('#toolpath'), canvasWrap: $('#canvasWrap'), canvasEmpty: $('#canvasEmpty'), viewReadout: $('#viewReadout'),
+    statLines: $('#statLines'), statCut: $('#statCut'), statRapid: $('#statRapid'), statTime: $('#statTime'), statTools: $('#statTools'),
+    stockTopInput: $('#stockTopInput'), stockNote: $('#stockNote'), btnPrint: $('#btnPrint'), btnCsv: $('#btnCsv'),
+    toolBody: $('#toolBody'), printSheet: $('#printSheet')
+  };
+
+  /* ── toast (small inline status pill under the topbar) ── */
+  let toastEl = null;
+  function toast(msg) {
+    if (!toastEl) {
+      toastEl = document.createElement('div');
+      toastEl.style.cssText = 'position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:80;background:#123a4c;color:#d7f6ff;border:1px solid #2a6b85;border-radius:10px;padding:8px 14px;font-size:12.5px;font-weight:700;box-shadow:0 8px 24px rgba(0,0,0,.4);max-width:88vw;text-align:center;transition:opacity .25s;';
+      document.body.appendChild(toastEl);
+    }
+    toastEl.textContent = msg;
+    toastEl.style.opacity = '1';
+    clearTimeout(state.toastTimer);
+    state.toastTimer = setTimeout(() => { if (toastEl) toastEl.style.opacity = '0'; }, 2600);
+  }
+
+  /* ── Pi SDK hook (feature-detected — never blocks or errors in ordinary browsers) ── */
+  window.NCAllyPi = {
+    detected: false,
+    init: function () {
+      try {
+        if (typeof window.Pi !== 'undefined' && window.Pi && typeof window.Pi.init === 'function') {
+          window.Pi.init({ version: '2.0' });
+          this.detected = true;
+          return true;
+        }
+      } catch (e) { /* never block */ }
+      return false;
+    },
+    authenticate: async function (scopes) {
+      try {
+        if (!window.Pi || typeof window.Pi.authenticate !== 'function') return null;
+        return await window.Pi.authenticate(scopes || ['username'], function () {});
+      } catch (e) { return null; }
+    },
+    createPayment: async function (payment, callbacks) {
+      try {
+        if (!window.Pi || typeof window.Pi.createPayment !== 'function') return null;
+        return await window.Pi.createPayment(payment, callbacks || {});
+      } catch (e) { return null; }
+    }
+  };
+
+  function updatePiPill() {
+    const ready = !!(window.NCAllyPi && window.NCAllyPi.detected);
+    els.piPill.textContent = ready ? '● ' + tx('piReady') : tx('piBrowser');
+    els.piPill.classList.toggle('pi', ready);
+    els.footPi.textContent = ready ? 'Pi SDK v2.0 · ' + tx('piReady') : 'Pi SDK: ' + tx('piBrowser');
+  }
+
+  /* ── language ── */
+  function applyI18n() {
+    document.documentElement.lang = state.lang === 'en' ? 'en' : 'ko';
+    document.querySelectorAll('[data-i18n]').forEach(el => { el.textContent = tx(el.getAttribute('data-i18n')); });
+    document.querySelectorAll('[data-i18n-title]').forEach(el => { el.setAttribute('title', tx(el.getAttribute('data-i18n-title'))); });
+    document.querySelectorAll('[data-i18n-ph]').forEach(el => { el.setAttribute('placeholder', tx(el.getAttribute('data-i18n-ph'))); });
+    document.querySelectorAll('[data-i18n-aria]').forEach(el => { el.setAttribute('aria-label', tx(el.getAttribute('data-i18n-aria'))); });
+    els.langKo.classList.toggle('on', state.lang === 'ko');
+    els.langEn.classList.toggle('on', state.lang === 'en');
+    els.langKo.setAttribute('aria-pressed', state.lang === 'ko');
+    els.langEn.setAttribute('aria-pressed', state.lang === 'en');
+    updatePiPill();
+  }
+  function setLang(lang) {
+    state.lang = (lang === 'en') ? 'en' : 'ko';
+    try { localStorage.setItem('ncal.web.lang', state.lang); } catch (e) {}
+    applyI18n();
+    renderAll();
+  }
+
+  /* ── decoding (UTF-8 first, then EUC-KR/CP949) ── */
+  function decodeBuffer(buf) {
+    const bytes = new Uint8Array(buf);
+    // UTF-8 BOM
+    if (bytes.length >= 3 && bytes[0] === 0xEF && bytes[1] === 0xBB && bytes[2] === 0xBF) {
+      try { return new TextDecoder('utf-8').decode(bytes.subarray(3)); } catch (e) {}
+    }
+    try { return new TextDecoder('utf-8', { fatal: true }).decode(bytes); } catch (e) {}
+    for (const enc of ['euc-kr', 'windows-949']) {
+      try { return new TextDecoder(enc, { fatal: true }).decode(bytes); } catch (e) {}
+    }
+    try { return new TextDecoder('euc-kr').decode(bytes); } catch (e) {}
+    try { return new TextDecoder('utf-8').decode(bytes); } catch (e) {}
+    return '';
+  }
+  function looksBinary(bytes) {
+    const n = Math.min(bytes.length, 8192);
+    for (let i = 0; i < n; i++) if (bytes[i] === 0) return true;
+    return false;
+  }
+
+  /* ── file loading ── */
+  const MAX_BYTES = 40 * 1024 * 1024;
+  async function readAndAddFiles(fileList) {
+    const arr = Array.from(fileList || []);
+    let skipped = 0, added = 0;
+    for (const f of arr) {
+      if (!f) continue;
+      if (f.size > MAX_BYTES) { toast(tx('tooBig', { name: f.name })); continue; }
+      try {
+        const buf = await f.arrayBuffer();
+        const bytes = new Uint8Array(buf);
+        if (looksBinary(bytes)) { skipped++; continue; }
+        const text = decodeBuffer(buf);
+        addEntry({ name: f.name, size: f.size, text: text });
+        added++;
+      } catch (e) {
+        toast(tx('readErr', { name: f.name }));
+      }
+    }
+    if (skipped) toast(tx('skipped', { n: skipped }));
+    if (added) renderAll();
+    return added;
+  }
+  function addEntry(entry) {
+    const analyzed = NCP.analyzeText(entry.name, entry.text, entry.size || 0);
+    analyzed.id = state.nextId++;
+    const idx = state.files.findIndex(f => f.name === entry.name);
+    if (idx >= 0) { analyzed.id = state.files[idx].id; state.files[idx] = analyzed; }
+    else state.files.push(analyzed);
+    return analyzed;
+  }
+  function removeFile(id) {
+    const i = state.files.findIndex(f => f.id === id);
+    if (i >= 0) { state.files.splice(i, 1); renderAll(); }
+  }
+  function clearAll() {
+    if (!state.files.length) return;
+    state.files = [];
+    state.checks = {};
+    state.stockManual = null;
+    els.stockTopInput.value = '';
+    renderAll();
+    toast(tx('cleared'));
+  }
+  function loadSample() {
+    const samples = NCP.buildSampleFiles();
+    const existing = new Set(state.files.map(f => f.name));
+    let added = 0;
+    for (const s of samples) {
+      if (existing.has(s.name)) continue;
+      addEntry({ name: s.name, size: s.text.length, text: s.text });
+      added++;
+    }
+    if (!added) { toast(tx('sampleAlready')); return; }
+    renderAll();
+    toast(tx('sampleLoaded'));
+  }
+
+  /* ── render: file groups ── */
+  const OFFSET_ORDER = ['G54', 'G55', 'G56', 'G57', 'G58', 'G59'];
+  function renderFileGroups() {
+    const n = state.files.length;
+    els.fileArea.hidden = n === 0;
+    if (els.fileCount) els.fileCount.textContent = tx('fileCount', { n: n });
+    if (!n) { els.fileGroups.innerHTML = ''; return; }
+    const groups = new Map();
+    for (const f of state.files) {
+      const key = f.offset || '';
+      if (!groups.has(key)) groups.set(key, []);
+      groups.get(key).push(f);
+    }
+    const keys = Array.from(groups.keys()).sort((a, b) => {
+      const rank = (k) => {
+        const i = OFFSET_ORDER.indexOf(k);
+        if (i >= 0) return i;
+        if (k === '') return 999;
+        return 50;
+      };
+      return rank(a) - rank(b) || a.localeCompare(b);
+    });
+    let html = '';
+    for (const key of keys) {
+      const label = key ? ('● ' + esc(key)) : esc(tx('offsetNone'));
+      html += '<div class="fgroup"><div class="fgroup-head"><span class="off-badge">' + label + '</span></div>';
+      for (const f of groups.get(key)) {
+        const tLabel = (f.toolNo !== null && f.toolNo !== undefined) ? ('T' + String(f.toolNo).padStart(2, '0')) : 'T–';
+        const badgeCls = f.fromH ? 'tbadge h' : 'tbadge';
+        const meta = [];
+        meta.push('<span class="' + badgeCls + '" title="' + esc(f.fromH ? ('G43 H' + String(f.h).padStart(2, '0')) : ('M6 T' + String(f.t).padStart(2, '0'))) + '">' + tLabel + '</span>');
+        if (f.fromH) meta.push('<span class="badge-h">' + esc(tx('viaH')) + '</span>');
+        if (f.toolNo === null || f.toolNo === undefined) meta.push('<span class="badge-h">' + esc(tx('noTool')) + '</span>');
+        const nm = toolTextPlain({ name: f.nameHint, dia: f.dia, r: f.r });
+        if (nm !== '-') meta.push('<span class="fsmall">' + esc(nm.replace(/\s{4}/g, ' ')) + '</span>');
+        meta.push('<span class="fsmall">' + esc(tx('linesUnit', { n: fmtInt(f.lineCount) })) + '</span>');
+        if (f.zMin !== null && f.zMax !== null) meta.push('<span class="fsmall">Z ' + f2(f.zMax) + ' ~ ' + f2(f.zMin) + '</span>');
+        html += '<div class="frow">' +
+          '<div class="frow-main"><span class="fname" title="' + esc(f.name) + '">' + esc(f.name) + '</span>' +
+          '<div class="fmeta">' + meta.join('') + '</div></div>' +
+          '<button type="button" class="rm-btn" data-remove="' + f.id + '" title="' + esc(tx('remove')) + '" aria-label="' + esc(tx('remove')) + '">✕</button>' +
+          '</div>';
+      }
+      html += '</div>';
+    }
+    els.fileGroups.innerHTML = html;
+  }
+
+  /* ── render: TOOL LIST ── */
+  function renderToolList() {
+    const tl = NCP.buildToolList(state.files, state.stockManual);
+    state.toolList = tl;
+    const rows = tl.rows;
+    if (!rows.length) {
+      els.toolBody.innerHTML = '<tr class="empty-row"><td colspan="7">' + esc(tx('emptyTable')) + '</td></tr>';
+    } else {
+      let html = '';
+      for (const r of rows) {
+        const checked = !!state.checks[r.key];
+        const tLabel = r.key + (r.fromH ? ' <span class="badge-h">' + esc(tx('viaH')) + '</span>' : '');
+        html += '<tr>' +
+          '<td class="tno" data-label="' + esc(tx('thT')) + '"' + (r.fromH ? ' title="' + esc(tx('viaH')) + '"' : '') + '>' + tLabel + '</td>' +
+          '<td class="tool" data-label="' + esc(tx('thTool')) + '">' + toolTextHtml(r) + '</td>' +
+          '<td class="zmax" data-label="' + esc(tx('thZmax')) + '">' + f2(r.zMax) + '</td>' +
+          '<td class="zmin" data-label="' + esc(tx('thZmin')) + '">' + f2(r.zMin) + '</td>' +
+          '<td class="depth" data-label="' + esc(tx('thDepth')) + '">' + f2(r.depth) + '</td>' +
+          '<td class="minlen" data-label="' + esc(tx('thMinlen')) + ' ' + esc(tx('thMinlenSub')) + '">' + esc(minlenText(r.rec)) + '</td>' +
+          '<td class="chkcell" data-label="' + esc(tx('thCheck')) + '"><input type="checkbox" data-toolcheck="' + esc(r.key) + '"' + (checked ? ' checked' : '') + ' aria-label="' + esc(tx('thCheck')) + ' ' + esc(r.key) + '"></td>' +
+          '</tr>';
+      }
+      els.toolBody.innerHTML = html;
+    }
+    // stock note + placeholder
+    if (tl.zTop !== null) {
+      els.stockNote.textContent = tl.zTopManual
+        ? tx('stockTopNoteManual', { v: f2(tl.zTop) })
+        : tx('stockTopNoteAuto', { v: f2(tl.zTop) });
+    } else {
+      els.stockNote.textContent = '';
+    }
+    els.stockTopInput.placeholder = (tl.zTopAuto !== null)
+      ? (tx('stockTopPhAuto') + ' (' + f2(tl.zTopAuto) + ')')
+      : tx('stockTopPhAuto');
+    renderToolFilter(rows);
+  }
+
+  /* ── render: tool filter select ── */
+  function renderToolFilter(rows) {
+    const sel = els.toolFilter;
+    const prev = view.tool;
+    let html = '<option value="all">' + esc(tx('allTools')) + '</option>';
+    for (const r of rows) {
+      if (r.toolNo === null) continue;
+      const nm = toolTextPlain({ name: r.name, dia: r.dia, r: r.r });
+      const label = r.key + (nm !== '-' ? ' · ' + nm.replace(/\s{4}/g, ' ') : '');
+      html += '<option value="' + r.toolNo + '">' + esc(label) + '</option>';
+    }
+    sel.innerHTML = html;
+    const exists = prev !== 'all' && rows.some(r => String(r.toolNo) === String(prev));
+    sel.value = exists ? String(prev) : 'all';
+    view.tool = exists ? prev : 'all';
+  }
+
+  /* ── render: stats ── */
+  function renderStats() {
+    let lines = 0, cutMm = 0, rapidMm = 0, timeSec = 0;
+    for (const f of state.files) {
+      lines += f.lineCount || 0;
+      cutMm += f.trace.cutMm || 0;
+      rapidMm += f.trace.rapidMm || 0;
+      timeSec += f.trace.timeSec || 0;
+    }
+    const toolCount = state.toolList ? state.toolList.rows.length : 0;
+    els.statLines.textContent = fmtInt(lines);
+    els.statCut.innerHTML = fmtMm(cutMm) + '<small>mm</small>';
+    els.statRapid.innerHTML = fmtMm(rapidMm) + '<small>mm</small>';
+    els.statTime.textContent = fmtTime(timeSec);
+    els.statTools.textContent = String(toolCount);
+  }
+
+  function renderAll() {
+    renderFileGroups();
+    renderToolList();
+    rebuildViewItems();
+    renderStats();
+    requestDraw();
+  }
+
+  /* ═══════════════ Toolpath canvas view ═══════════════ */
+  const DEG = Math.PI / 180;
+  const VIEW_PRESETS = {
+    top: { az: 0, el: 90 },
+    front: { az: 0, el: 0 },
+    iso: { az: 45, el: 35.264 }
+  };
+  const view = {
+    preset: 'iso',
+    az: VIEW_PRESETS.iso.az * DEG,
+    el: VIEW_PRESETS.iso.el * DEG,
+    zoom: 1,
+    showRapid: true,
+    showCut: true,
+    tool: 'all',
+    items: [],          // {pts, cut, tool}
+    box: null           // fit box {cx, cy, cz, minX.., ...}
+  };
+  let rafPending = false;
+  function requestDraw() {
+    if (rafPending) return;
+    rafPending = true;
+    requestAnimationFrame(() => { rafPending = false; draw(); });
+  }
+
+  function rebuildViewItems() {
+    const items = [];
+    let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
+    for (const f of state.files) {
+      const fallbackTool = (f.toolNo !== null && f.toolNo !== undefined) ? f.toolNo : null;
+      for (const b of f.trace.blocks) {
+        const pts = b.pts;
+        for (let i = 0; i < pts.length; i += 3) {
+          const x = pts[i], y = pts[i + 1];
+          if (x < minX) minX = x; if (x > maxX) maxX = x;
+          if (y < minY) minY = y; if (y > maxY) maxY = y;
+        }
+        items.push({ pts: pts, cut: b.cut, tool: (b.tool !== null && b.tool !== undefined) ? b.tool : fallbackTool });
+      }
+    }
+    view.items = items;
+    if (!items.length) { view.box = null; updateCanvasEmpty(); return; }
+    // Z fit range: from XY-cut z_max (auto top) and lowest cut z_min — avoids Z100 rapid retracts squashing the view
+    const tl = state.toolList;
+    let zHi = (tl && tl.zTopAuto !== null) ? tl.zTopAuto : null;
+    let zLo = null;
+    for (const f of state.files) {
+      if (f.zMin !== null && (zLo === null || f.zMin < zLo)) zLo = f.zMin;
+    }
+    if (zHi === null || zLo === null) {
+      let zn = Infinity, zx = -Infinity;
+      for (const it of items) for (let i = 2; i < it.pts.length; i += 3) { const z = it.pts[i]; if (z < zn) zn = z; if (z > zx) zx = z; }
+      if (zHi === null) zHi = zx; if (zLo === null) zLo = zn;
+    }
+    if (!Number.isFinite(minX)) { view.box = null; updateCanvasEmpty(); return; }
+    if (maxX - minX < 1) { minX -= 0.5; maxX += 0.5; }
+    if (maxY - minY < 1) { minY -= 0.5; maxY += 0.5; }
+    if (zHi - zLo < 1) { const c = (zHi + zLo) / 2; zLo = c - 0.5; zHi = c + 0.5; }
+    const padZ = (zHi - zLo) * 0.06;
+    view.box = {
+      minX: minX, maxX: maxX, minY: minY, maxY: maxY,
+      minZ: zLo - padZ, maxZ: zHi + padZ,
+      cx: (minX + maxX) / 2, cy: (minY + maxY) / 2, cz: (zLo + zHi) / 2
+    };
+    updateCanvasEmpty();
+  }
+  function updateCanvasEmpty() {
+    const empty = !view.items.length;
+    els.canvasEmpty.classList.toggle('hidden', !empty);
+  }
+
+  function updateViewReadout() {
+    let azDeg = (view.az / DEG) % 360;
+    if (azDeg < 0) azDeg += 360;
+    const elDeg = view.el / DEG;
+    els.viewReadout.textContent = 'AZ ' + Math.round(azDeg) + '° · EL ' + elDeg.toFixed(1) + '°';
+  }
+  function updateViewButtons() {
+    const b = { top: els.btnTop, front: els.btnFront, iso: els.btnIso };
+    for (const k of Object.keys(b)) b[k].classList.toggle('on', view.preset === k);
+  }
+  function setView(name) {
+    const p = VIEW_PRESETS[name] || VIEW_PRESETS.iso;
+    view.preset = name in VIEW_PRESETS ? name : 'iso';
+    view.az = p.az * DEG;
+    view.el = p.el * DEG;
+    view.zoom = 1;
+    updateViewButtons();
+    updateViewReadout();
+    requestDraw();
+  }
+
+  function draw() {
+    const canvas = els.canvas;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
+    const dpr = window.devicePixelRatio || 1;
+    const cssW = canvas.clientWidth || 1;
+    const cssH = canvas.clientHeight || 1;
+    const bw = Math.max(1, Math.round(cssW * dpr));
+    const bh = Math.max(1, Math.round(cssH * dpr));
+    if (canvas.width !== bw || canvas.height !== bh) { canvas.width = bw; canvas.height = bh; }
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, cssW, cssH);
+
+    // background
+    const bg = ctx.createLinearGradient(0, 0, 0, cssH);
+    bg.addColorStop(0, '#0a1528');
+    bg.addColorStop(1, '#060d1a');
+    ctx.fillStyle = bg;
+    ctx.fillRect(0, 0, cssW, cssH);
+
+    updateViewReadout();
+    const box = view.box;
+    if (!box || !view.items.length) {
+      return;
+    }
+    const az = view.az, el = view.el;
+    const ca = Math.cos(az), sa = Math.sin(az), ce = Math.cos(el), se = Math.sin(el);
+    const cx = box.cx, cy = box.cy, cz = box.cz;
+    const PAD = 26;
+
+    // projected bounds of the fit box (world axes: right=(ca,-sa,0), up=(sa*se, ca*se, ce))
+    let pMinX = Infinity, pMaxX = -Infinity, pMinY = Infinity, pMaxY = -Infinity;
+    for (let i = 0; i < 8; i++) {
+      const x = (i & 1) ? box.maxX : box.minX;
+      const y = (i & 2) ? box.maxY : box.minY;
+      const z = (i & 4) ? box.maxZ : box.minZ;
+      const dx = x - cx, dy = y - cy, dz = z - cz;
+      const px = dx * ca - dy * sa;
+      const py = dx * sa * se + dy * ca * se + dz * ce;
+      if (px < pMinX) pMinX = px; if (px > pMaxX) pMaxX = px;
+      if (py < pMinY) pMinY = py; if (py > pMaxY) pMaxY = py;
+    }
+    const spanX = Math.max(1e-6, pMaxX - pMinX);
+    const spanY = Math.max(1e-6, pMaxY - pMinY);
+    const fit = Math.min((cssW - PAD * 2) / spanX, (cssH - PAD * 2) / spanY) * view.zoom;
+    const midPX = (pMinX + pMaxX) / 2, midPY = (pMinY + pMaxY) / 2;
+    const offX = cssW / 2 - midPX * fit;
+    const offY = cssH / 2 + midPY * fit;
+
+    const projX = (x, y) => offX + (x * ca - y * sa) * fit;
+    const projY = (x, y, z) => offY - (x * sa * se + y * ca * se + z * ce) * fit;
+
+    // fit-box wireframe for depth reference
+    const bx = [box.minX, box.maxX], by = [box.minY, box.maxY], bz = [box.minZ, box.maxZ];
+    const corner = (i) => [bx[i & 1], by[(i >> 1) & 1], bz[(i >> 2) & 1]];
+    const edges = [[0,1],[2,3],[4,5],[6,7],[0,2],[1,3],[4,6],[5,7],[0,4],[1,5],[2,6],[3,7]];
+    ctx.lineWidth = 1;
+    ctx.strokeStyle = 'rgba(66, 104, 158, 0.38)';
+    ctx.beginPath();
+    for (const [a, b] of edges) {
+      const A = corner(a), B = corner(b);
+      ctx.moveTo(projX(A[0] - cx, A[1] - cy), projY(A[0] - cx, A[1] - cy, A[2] - cz));
+      ctx.lineTo(projX(B[0] - cx, B[1] - cy), projY(B[0] - cx, B[1] - cy, B[2] - cz));
+    }
+    ctx.stroke();
+
+    // toolpath paths — razor-sharp 1 CSS px lines, batched per colour
+    const pathRapid = new Path2D();
+    const pathCut = new Path2D();
+    const filterTool = view.tool;
+    const hasFilter = (filterTool !== 'all' && filterTool !== null && filterTool !== undefined && filterTool !== '');
+    const filterNum = hasFilter ? Number(filterTool) : null;
+    for (const it of view.items) {
+      if (hasFilter && it.tool !== filterNum) continue;
+      if (it.cut) { if (!view.showCut) continue; } else { if (!view.showRapid) continue; }
+      const pts = it.pts;
+      if (pts.length < 6) continue;
+      const path = it.cut ? pathCut : pathRapid;
+      path.moveTo(projX(pts[0] - cx, pts[1] - cy), projY(pts[0] - cx, pts[1] - cy, pts[2] - cz));
+      for (let i = 3; i < pts.length; i += 3) {
+        path.lineTo(projX(pts[i] - cx, pts[i + 1] - cy), projY(pts[i] - cx, pts[i + 1] - cy, pts[i + 2] - cz));
+      }
+    }
+    ctx.lineJoin = 'round';
+    ctx.lineCap = 'round';
+
+    // G00 rapid — sky blue
+    ctx.strokeStyle = '#38bdf8';
+    ctx.globalAlpha = 0.82;
+    ctx.lineWidth = 1;
+    ctx.stroke(pathRapid);
+
+    // G01~G03 cutting — crisp red
+    ctx.strokeStyle = '#f87171';
+    ctx.globalAlpha = 0.96;
+    ctx.lineWidth = 1;
+    ctx.stroke(pathCut);
+    ctx.globalAlpha = 1;
+
+    // axis triad (bottom-left)
+    const ox = 34, oy = cssH - 26, L = 20;
+    const axes = [
+      { v: [1, 0, 0], c: '#f87171', l: 'X' },
+      { v: [0, 1, 0], c: '#34d399', l: 'Y' },
+      { v: [0, 0, 1], c: '#60a5fa', l: 'Z' }
+    ];
+    ctx.lineWidth = 1.5;
+    ctx.font = '600 9px ' + 'ui-monospace, Consolas, monospace';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    for (const a of axes) {
+      const vx = a.v[0], vy = a.v[1], vz = a.v[2];
+      const sx = vx * ca - vy * sa;
+      const sy = -(vx * sa * se + vy * ca * se + vz * ce);
+      ctx.strokeStyle = a.c;
+      ctx.beginPath();
+      ctx.moveTo(ox, oy);
+      ctx.lineTo(ox + sx * L, oy + sy * L);
+      ctx.stroke();
+      ctx.fillStyle = a.c;
+      ctx.fillText(a.l, ox + sx * (L + 7), oy + sy * (L + 7));
+    }
+  }
+
+  /* ── pointer orbit / pinch / wheel zoom ── */
+  const pointers = new Map();
+  let drag = null;
+  let pinch = null;
+  function canvasPos(e) {
+    const r = els.canvas.getBoundingClientRect();
+    return { x: e.clientX - r.left, y: e.clientY - r.top };
+  }
+  els.canvas.addEventListener('pointerdown', (e) => {
+    try { els.canvas.setPointerCapture(e.pointerId); } catch (err) {}
+    pointers.set(e.pointerId, canvasPos(e));
+    if (pointers.size === 1) {
+      drag = { id: e.pointerId, lastX: e.clientX, lastY: e.clientY, moved: false };
+      els.canvas.classList.add('dragging');
+    } else if (pointers.size === 2) {
+      drag = null;
+      const pts = Array.from(pointers.values());
+      pinch = { dist: Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y) };
+    }
+  });
+  els.canvas.addEventListener('pointermove', (e) => {
+    if (!pointers.has(e.pointerId)) return;
+    pointers.set(e.pointerId, canvasPos(e));
+    if (pinch && pointers.size === 2) {
+      const pts = Array.from(pointers.values());
+      const d = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
+      if (pinch.dist > 1 && d > 1) {
+        view.zoom = Math.min(30, Math.max(0.15, view.zoom * (d / pinch.dist)));
+        requestDraw();
+      }
+      pinch.dist = d;
+      return;
+    }
+    if (!drag || drag.id !== e.pointerId) return;
+    const dx = e.clientX - drag.lastX, dy = e.clientY - drag.lastY;
+    if (!drag.moved && Math.hypot(dx, dy) < 2) return;
+    drag.moved = true;
+    drag.lastX = e.clientX; drag.lastY = e.clientY;
+    if (view.preset !== null) { view.preset = null; updateViewButtons(); }
+    view.az += dx * 0.5 * DEG;
+    view.el = Math.max(-89.9 * DEG, Math.min(89.9 * DEG, view.el - dy * 0.5 * DEG));
+    requestDraw();
+  });
+  function endPointer(e) {
+    pointers.delete(e.pointerId);
+    if (pinch && pointers.size < 2) pinch = null;
+    if (drag && drag.id === e.pointerId) {
+      drag = null;
+      els.canvas.classList.remove('dragging');
+    }
+  }
+  els.canvas.addEventListener('pointerup', endPointer);
+  els.canvas.addEventListener('pointercancel', endPointer);
+  els.canvas.addEventListener('wheel', (e) => {
+    e.preventDefault();
+    const factor = Math.exp(-e.deltaY * 0.0015);
+    view.zoom = Math.min(30, Math.max(0.15, view.zoom * factor));
+    requestDraw();
+  }, { passive: false });
+
+  /* ── events ── */
+  els.langKo.addEventListener('click', () => setLang('ko'));
+  els.langEn.addEventListener('click', () => setLang('en'));
+
+  els.btnPick.addEventListener('click', () => els.fileInput.click());
+  els.dropzone.addEventListener('click', (e) => {
+    if (e.target.closest('button')) return;
+    els.fileInput.click();
+  });
+  els.fileInput.addEventListener('change', async () => {
+    const files = els.fileInput.files;
+    if (files && files.length) await readAndAddFiles(files);
+    els.fileInput.value = '';
+  });
+  els.btnSample.addEventListener('click', loadSample);
+  els.btnClear.addEventListener('click', clearAll);
+
+  // drag & drop
+  let dragDepth = 0;
+  const hasFiles = (e) => {
+    const dt = e.dataTransfer;
+    if (!dt) return false;
+    if (dt.types && Array.from(dt.types).includes('Files')) return true;
+    return !!(dt.files && dt.files.length);
+  };
+  window.addEventListener('dragenter', (e) => { if (!hasFiles(e)) return; e.preventDefault(); dragDepth++; els.dropzone.classList.add('drag'); });
+  window.addEventListener('dragleave', (e) => {
+    if (!hasFiles(e)) return;
+    dragDepth = Math.max(0, dragDepth - 1);
+    if (dragDepth === 0) els.dropzone.classList.remove('drag');
+  });
+  window.addEventListener('dragover', (e) => { if (hasFiles(e)) { e.preventDefault(); } });
+  window.addEventListener('drop', async (e) => {
+    if (!hasFiles(e)) return;
+    e.preventDefault();
+    dragDepth = 0;
+    els.dropzone.classList.remove('drag');
+    const dt = e.dataTransfer;
+    if (dt && dt.files && dt.files.length) await readAndAddFiles(dt.files);
+  });
+
+  els.fileGroups.addEventListener('click', (e) => {
+    const btn = e.target.closest('[data-remove]');
+    if (!btn) return;
+    removeFile(Number(btn.getAttribute('data-remove')));
+  });
+
+  // view buttons + keyboard F2/F3/F4
+  els.btnTop.addEventListener('click', () => setView('top'));
+  els.btnFront.addEventListener('click', () => setView('front'));
+  els.btnIso.addEventListener('click', () => setView('iso'));
+  els.btnResetView.addEventListener('click', () => setView(view.preset || 'iso'));
+  window.addEventListener('keydown', (e) => {
+    if (e.ctrlKey || e.metaKey || e.altKey) return;
+    const tag = (e.target && e.target.tagName) || '';
+    if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || (e.target && e.target.isContentEditable)) return;
+    if (e.key === 'F2') { e.preventDefault(); setView('top'); }
+    else if (e.key === 'F3') { e.preventDefault(); setView('front'); }
+    else if (e.key === 'F4') { e.preventDefault(); setView('iso'); }
+  });
+
+  els.chkRapid.addEventListener('change', () => { view.showRapid = els.chkRapid.checked; requestDraw(); });
+  els.chkCut.addEventListener('change', () => { view.showCut = els.chkCut.checked; requestDraw(); });
+  els.toolFilter.addEventListener('change', () => {
+    const v = els.toolFilter.value;
+    view.tool = (v === 'all') ? 'all' : Number(v);
+    requestDraw();
+  });
+  els.btnZoomIn.addEventListener('click', () => { view.zoom = Math.min(30, view.zoom * 1.25); requestDraw(); });
+  els.btnZoomOut.addEventListener('click', () => { view.zoom = Math.max(0.15, view.zoom / 1.25); requestDraw(); });
+
+  // stock top manual override
+  els.stockTopInput.addEventListener('input', () => {
+    const raw = els.stockTopInput.value.trim();
+    if (raw === '') state.stockManual = null;
+    else {
+      const v = Number(raw);
+      state.stockManual = Number.isFinite(v) ? v : null;
+    }
+    renderToolList();
+    rebuildViewItems();
+    renderStats();
+    requestDraw();
+  });
+
+  // checkbox (stick-out) — event delegation
+  els.toolBody.addEventListener('change', (e) => {
+    const cb = e.target.closest('[data-toolcheck]');
+    if (!cb) return;
+    state.checks[cb.getAttribute('data-toolcheck')] = cb.checked;
+  });
+
+  /* ── A4 print ── */
+  function buildPrintSheet() {
+    const tl = state.toolList || NCP.buildToolList(state.files, state.stockManual);
+    const now = new Date();
+    const pad = (v) => String(v).padStart(2, '0');
+    const stamp = now.getFullYear() + '-' + pad(now.getMonth() + 1) + '-' + pad(now.getDate()) + ' ' +
+      pad(now.getHours()) + ':' + pad(now.getMinutes()) + ':' + pad(now.getSeconds());
+    // offset summary
+    const offCounts = new Map();
+    for (const f of state.files) {
+      const k = f.offset || tx('offsetNone');
+      offCounts.set(k, (offCounts.get(k) || 0) + 1);
+    }
+    const parts = Array.from(offCounts.entries()).map(([k, v]) => k + ' ' + v).join(' · ');
+    const fileSummary = state.files.length
+      ? (tx('workFiles', { n: state.files.length }) + (parts ? ' (' + parts + ')' : ''))
+      : tx('workFilesNone');
+    let rowsHtml = '';
+    for (const r of tl.rows) {
+      const checked = !!state.checks[r.key];
+      const tLabel = r.key + (r.fromH ? ' (' + tx('viaH') + ')' : '');
+      rowsHtml += '<tr>' +
+        '<td class="tno">' + esc(tLabel) + '</td>' +
+        '<td class="tool">' + esc(toolTextPlain(r)) + '</td>' +
+        '<td>' + f2(r.zMax) + '</td>' +
+        '<td>' + f2(r.zMin) + '</td>' +
+        '<td>' + f2(r.depth) + '</td>' +
+        '<td class="minlen">' + esc(minlenText(r.rec)) + '</td>' +
+        '<td><span class="pbox' + (checked ? ' pbox-on' : '') + '"></span></td>' +
+        '</tr>';
+    }
+    if (!rowsHtml) rowsHtml = '<tr><td colspan="7" class="ps-empty">' + esc(tx('emptyTable')) + '</td></tr>';
+    const stockLine = (tl.zTop !== null)
+      ? (tl.zTopManual ? tx('stockTopNoteManual', { v: f2(tl.zTop) }) : tx('stockTopNoteAuto', { v: f2(tl.zTop) }))
+      : '';
+    els.printSheet.innerHTML =
+      '<div class="ps-title">NC Ally — TOOL LIST</div>' +
+      '<div class="ps-rule"></div>' +
+      '<table class="ps-meta"><tr>' +
+        '<td>' + esc(tx('printGenerated')) + ': ' + esc(stamp) + '</td>' +
+        '<td class="r">' + esc(fileSummary) + '</td>' +
+      '</tr></table>' +
+      (stockLine ? '<div class="ps-stock">' + esc(stockLine) + '</div>' : '') +
+      '<table class="ps-table">' +
+        '<colgroup><col style="width:10%"><col style="width:30%"><col style="width:11%"><col style="width:11%"><col style="width:11%"><col style="width:15%"><col style="width:12%"></colgroup>' +
+        '<thead><tr>' +
+          '<th>' + esc(tx('thT')) + '</th>' +
+          '<th>' + esc(tx('thTool')) + '</th>' +
+          '<th>' + esc(tx('thZmax')) + '</th>' +
+          '<th>' + esc(tx('thZmin')) + '</th>' +
+          '<th>' + esc(tx('thDepth')) + '</th>' +
+          '<th>' + esc(tx('thMinlen')) + '<br>(' + esc(state.lang === 'ko' ? 'mm 이상' : 'mm +') + ')</th>' +
+          '<th>' + esc(tx('thCheck')) + '</th>' +
+        '</tr></thead>' +
+        '<tbody>' + rowsHtml + '</tbody>' +
+      '</table>' +
+      '<div class="ps-notes">' +
+        '<p>' + esc(tx('note1')) + '</p>' +
+        '<p>' + esc(tx('note2')) + '</p>' +
+        '<p>' + esc(tx('note3')) + ' ' + esc(tx('printPenNote')) + '</p>' +
+      '</div>' +
+      '<div class="ps-foot"><span>NC Ally Web · Created by DaemiSam (대미샘)</span><span>A4 1 page · @page A4 · @media print</span></div>';
+  }
+  els.btnPrint.addEventListener('click', () => {
+    buildPrintSheet();
+    try { window.print(); } catch (e) { try { document.execCommand('print', false, null); } catch (e2) {} }
+  });
+  window.addEventListener('beforeprint', buildPrintSheet);
+  buildPrintSheet();
+
+  /* ── CSV download ── */
+  function csvCell(v) {
+    const s = String(v == null ? '' : v);
+    if (/[",\r\n]/.test(s)) return '"' + s.replace(/"/g, '""') + '"';
+    return s;
+  }
+  function downloadCsv() {
+    const tl = state.toolList || NCP.buildToolList(state.files, state.stockManual);
+    const L = I18N[state.lang] || I18N.ko;
+    const header = [L.thT.replace('번호', ' 번호'), tx('csvTool'), 'D (Ø)', 'R', tx('csvZmax'), tx('csvZmin'), tx('csvDepth'), tx('csvMinLen'), tx('csvCheck'), tx('csvFiles'), tx('csvOffsets')];
+    const lines = [header.map(csvCell).join(',')];
+    for (const r of tl.rows) {
+      const checked = state.checks[r.key] ? '☑' : '□';
+      lines.push([
+        r.key, r.name || '', r.dia || '', r.r || '',
+        f2(r.zMax), f2(r.zMin), f2(r.depth), minlenText(r.rec),
+        checked, r.files.join(' / '), r.offsets.join(' / ')
+      ].map(csvCell).join(','));
+    }
+    const csv = '\uFEFF' + lines.join('\r\n') + '\r\n';
+    const now = new Date();
+    const pad = (v) => String(v).padStart(2, '0');
+    const stamp = '' + now.getFullYear() + pad(now.getMonth() + 1) + pad(now.getDate()) + '_' + pad(now.getHours()) + pad(now.getMinutes()) + pad(now.getSeconds());
+    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'NC_Ally_TOOL_LIST_' + stamp + '.csv';
+    document.body.appendChild(a);
+    a.click();
+    setTimeout(() => { try { URL.revokeObjectURL(a.href); } catch (e) {} a.remove(); }, 600);
+  }
+  els.btnCsv.addEventListener('click', downloadCsv);
+
+  /* ── resize ── */
+  if (typeof ResizeObserver !== 'undefined') {
+    const ro = new ResizeObserver(() => requestDraw());
+    ro.observe(els.canvasWrap);
+  } else {
+    window.addEventListener('resize', requestDraw);
+  }
+  window.addEventListener('orientationchange', () => setTimeout(requestDraw, 120));
+
+  /* ── boot ── */
+  function boot() {
+    try {
+      const saved = localStorage.getItem('ncal.web.lang');
+      if (saved === 'en' || saved === 'ko') state.lang = saved;
+    } catch (e) {}
+    applyI18n();
+    // Pi SDK (optional — only acts when Pi App Studio / Pi Browser injects window.Pi)
+    window.NCAllyPi.init();
+    updatePiPill();
+    renderAll();
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => requestDraw()).catch(() => {});
+  }
+  window.addEventListener('load', () => { if (!window.NCAllyPi.detected) { window.NCAllyPi.init(); updatePiPill(); } requestDraw(); });
+  boot();
+})();
+</script>
+</body>
+</html>
